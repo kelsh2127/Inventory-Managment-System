@@ -51,7 +51,7 @@ Visit: http://127.0.0.1:8000
 | manager | pass1234 | Manager |
 | sales | pass1234 | Sales Officer |
 
-> ⚠️ These are demo credentials for local development only. Change all passwords before deploying to production.
+
 
 ---
 
