@@ -1,0 +1,58 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Transactions{%endblock%}
+{%block page_title%}Inventory Transactions{%endblock%}
+{%block content%}
+
+<!-- Filter bar -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="small text-muted">Filter by type:</span>
+      <a href="{%url 'transaction_list'%}" class="btn btn-sm {%if not selected_type%}btn-secondary{%else%}btn-outline-secondary{%endif%}">All</a>
+      {%for val, label in type_choices%}
+      <a href="?type={{ val }}" class="btn btn-sm {%if selected_type == val%}btn-primary{%else%}btn-outline-secondary{%endif%}">{{ label }}</a>
+      {%endfor%}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Transactions <span class="text-muted small">({{ page_obj.paginator.count }} records)</span></span>
+    <a href="{%url 'transaction_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Record</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Product</th><th>Type</th><th>Qty Change</th><th>Notes</th><th>Recorded By</th><th>Date</th></tr></thead>
+      <tbody>
+        {%for t in page_obj%}
+        <tr>
+          <td><a href="{%url 'product_detail' t.product.pk%}" class="text-decoration-none fw-semibold">{{ t.product.name }}</a>
+            <br><small class="text-muted">{{ t.product.sku }}</small></td>
+          <td>{%include 'inventory/partials/txn_badge.html' with t=t%}</td>
+          <td class="{%if t.quantity >= 0%}text-success{%else%}text-danger{%endif%} fw-bold">
+            {{ t.quantity|stringformat:"+d" }}
+          </td>
+          <td class="text-muted small">{{ t.notes|default:'—' }}</td>
+          <td class="small">{{ t.created_by.username|default:'—' }}</td>
+          <td class="text-muted small">{{ t.created_at|date:"M d, Y H:i" }}</td>
+        </tr>
+        {%empty%}
+        <tr><td colspan="6" class="text-center text-muted py-4">No transactions recorded.</td></tr>
+        {%endfor%}
+      </tbody>
+    </table>
+  </div>
+  {%if page_obj.has_other_pages%}
+  <div class="card-footer bg-white">
+    <nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      {%if page_obj.has_previous%}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{%if selected_type%}&type={{ selected_type }}{%endif%}">«</a></li>{%endif%}
+      {%for num in page_obj.paginator.page_range%}
+        <li class="page-item {%if page_obj.number == num%}active{%endif%}"><a class="page-link" href="?page={{ num }}{%if selected_type%}&type={{ selected_type }}{%endif%}">{{ num }}</a></li>
+      {%endfor%}
+      {%if page_obj.has_next%}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{%if selected_type%}&type={{ selected_type }}{%endif%}">»</a></li>{%endif%}
+    </ul></nav>
+  </div>
+  {%endif%}
+</div>
+{%endblock%}

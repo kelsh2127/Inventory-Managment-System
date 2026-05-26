@@ -1,0 +1,50 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Returns{%endblock%}
+{%block page_title%}Returns{%endblock%}
+{%block content%}
+<div class="d-flex justify-content-between mb-3">
+  <span class="text-muted">{{ returns.count }} return(s)</span>
+  <div class="d-flex gap-2">
+    <a href="{%url 'return_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> New Return</a>
+    <a href="{%url 'export_returns' 'excel'%}" class="btn btn-sm btn-outline-success" title="Export Excel">
+      <i class="bi bi-file-earmark-excel me-1"></i>Excel
+    </a>
+    <a href="{%url 'export_returns' 'pdf'%}" class="btn btn-sm btn-outline-danger" title="Export PDF">
+      <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+    </a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Return #</th>
+          <th>Type</th>
+          <th>Customer/Supplier</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for r in returns%}
+        <tr>
+          <td><a href="{%url 'return_detail' r.pk%}">{{ r }}</a></td>
+          <td><span class="badge bg-info text-dark">{{ r.get_return_type_display }}</span></td>
+          <td>{{ r.customer|default:r.supplier|default:"-" }}</td>
+          <td>{{ r.return_date }}</td>
+          <td>
+            <a href="{%url 'return_detail' r.pk%}" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+            <a href="{%url 'return_delete' r.pk%}" class="btn btn-sm btn-outline-danger"><i
+                class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {%empty%}<tr>
+          <td colspan="5" class="text-center text-muted">No returns found.</td>
+        </tr>
+        {%endfor%}
+      </tbody>
+    </table>
+  </div>
+</div>
+{%endblock%}

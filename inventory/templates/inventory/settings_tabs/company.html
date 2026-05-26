@@ -1,0 +1,120 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Company Info — Settings{%endblock%}
+{%block page_title%}Application Setting — Company Info{%endblock%}
+{%block content%}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div style="background:#e8f5e9;border-radius:10px;padding:10px 14px;">
+    <i class="bi bi-building text-success fs-4"></i>
+  </div>
+  <div>
+    <h5 class="mb-0 fw-bold">Application Setting</h5>
+    <small class="text-muted">Company Info &amp; Application Identity</small>
+  </div>
+</div>
+
+<!-- Tab nav -->
+{%include 'inventory/settings_tabs/_nav.html' with active='company'%}
+
+<form method="post" enctype="multipart/form-data">{%csrf_token%}
+  <div class="card border-top-0 rounded-top-0 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3" style="max-width:700px">
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Application Title <span class="text-danger">*</span></label>
+          <input type="text" name="app_title" value="{{ cfg.app_title }}" class="form-control"
+            placeholder="e.g. My Inventory Manager" required>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Company Name</label>
+          <input type="text" name="company_name" value="{{ cfg.company_name }}" class="form-control">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Address</label>
+          <input type="text" name="company_address" value="{{ cfg.company_address }}" class="form-control"
+            placeholder="e.g. 98 Green Road, Farmgate, Dhaka-1215.">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Email Address</label>
+          <input type="email" name="company_email" value="{{ cfg.company_email }}" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Phone</label>
+          <input type="text" name="company_phone" value="{{ cfg.company_phone }}" class="form-control">
+        </div>
+
+        <!-- Favicon -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Favicon</label>
+          {%if cfg.favicon%}
+          <div class="mb-2 d-flex align-items-center gap-2">
+            <img src="{{ cfg.favicon.url }}" alt="favicon"
+              style="height:36px;width:36px;object-fit:contain;border:1px solid #ddd;border-radius:6px;padding:3px;">
+            <small class="text-muted">Current favicon</small>
+          </div>
+          {%endif%}
+          <input type="file" name="favicon" class="form-control" accept="image/*">
+          <small class="text-muted">Recommended: 32×32 px .ico or .png</small>
+        </div>
+
+        <!-- Logo -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Logo</label>
+          {%if cfg.company_logo%}
+          <div class="mb-2 d-flex align-items-center gap-2">
+            <img src="{{ cfg.company_logo.url }}" alt="logo"
+              style="height:40px;max-width:140px;object-fit:contain;border:1px solid #ddd;border-radius:6px;padding:3px;">
+            <small class="text-muted">Current logo</small>
+          </div>
+          {%endif%}
+          <input type="file" name="company_logo" class="form-control" accept="image/*">
+          <small class="text-muted">Recommended: 200×60 px transparent .png</small>
+        </div>
+
+        <!-- Language -->
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Language</label>
+          <select name="language" class="form-select">
+            <option value="en" {% if cfg.language == 'en' %}selected{% endif %}>🇺🇸 English</option>
+            <option value="ar" {% if cfg.language == 'ar' %}selected{% endif %}>🇸🇦 Arabic (عربي)</option>
+            <option value="am" {% if cfg.language == 'am' %}selected{% endif %}>🇪🇹 Amharic (አማርኛ)</option>
+          </select>
+        </div>
+
+        <!-- Timezone -->
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Timezone</label>
+          <input type="text" name="timezone" value="{{ cfg.timezone }}" class="form-control" placeholder="UTC">
+        </div>
+
+        <!-- Date Format -->
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Date Format</label>
+          <select name="date_format" class="form-select">
+            <option value="%Y-%m-%d" {% if cfg.date_format == '%Y-%m-%d' %}selected{% endif %}>YYYY-MM-DD</option>
+            <option value="%d/%m/%Y" {% if cfg.date_format == '%d/%m/%Y' %}selected{% endif %}>DD/MM/YYYY</option>
+            <option value="%m/%d/%Y" {% if cfg.date_format == '%m/%d/%Y' %}selected{% endif %}>MM/DD/YYYY</option>
+            <option value="%d-%m-%Y" {% if cfg.date_format == '%d-%m-%Y' %}selected{% endif %}>DD-MM-YYYY</option>
+          </select>
+        </div>
+
+        <!-- Low Stock -->
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Low Stock Threshold</label>
+          <input type="number" name="low_stock_default_threshold" value="{{ cfg.low_stock_default_threshold }}"
+            class="form-control" min="0">
+        </div>
+
+      </div>
+      <div class="mt-4">
+        <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-lg me-1"></i>Save</button>
+        <a href="{%url 'dashboard'%}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+{%endblock%}

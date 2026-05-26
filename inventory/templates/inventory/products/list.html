@@ -1,0 +1,144 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Products{%endblock%}
+{%block page_title%}Products{%endblock%}
+{%block content%}
+
+<!-- Search & Filter -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">{{ form.query }}</div>
+      <div class="col-md-3">{{ form.category }}</div>
+      <div class="col-md-3">{{ form.supplier }}</div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+        <a href="{%url 'product_list'%}" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Product List <span class="text-muted small">({{ page_obj.paginator.count }}
+        items)</span></span>
+    <div class="d-flex gap-2">
+      <a href="{%url 'product_create'%}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Add Product
+      </a>
+      <a href="{%url 'export_products' 'excel'%}" class="btn btn-sm btn-outline-success" title="Export Excel">
+        <i class="bi bi-file-earmark-excel me-1"></i>Excel
+      </a>
+      <a href="{%url 'export_products' 'pdf'%}" class="btn btn-sm btn-outline-danger" title="Export PDF">
+        <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+      </a>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name / SKU</th>
+          <th>Category</th>
+          <th>Supplier</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Reorder At</th>
+          <th>Quick Adjust</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for product in page_obj%}
+        <tr class="{%if product.is_low_stock%}table-warning{%endif%}">
+          <td>
+            <a href="{%url 'product_detail' product.pk%}" class="text-decoration-none fw-semibold">{{ product.name }}</a>
+            <br><small class="text-muted">{{ product.sku }}</small>
+          </td>
+          <td>{{ product.category.name|default:'—' }}</td>
+          <td>{{ product.supplier.name|default:'—' }}</td>
+          <td>{{ settings.currency_symbol }}{{ product.price }}</td>
+          <td>
+            {%if product.is_low_stock%}
+            <span class="badge bg-danger fs-6">{{ product.stock_quantity }}</span>
+            <i class="bi bi-exclamation-triangle-fill text-danger ms-1" title="Low stock"></i>
+            {%else%}
+            <span class="badge bg-success fs-6">{{ product.stock_quantity }}</span>
+            {%endif%}
+          </td>
+          <td class="text-muted small">{{ product.low_stock_threshold }}</td>
+          <td>
+            <!-- Quick Adjust Modal Trigger -->
+            <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
+              data-bs-target="#adjustModal{{ product.pk }}" title="Adjust stock">
+              <i class="bi bi-plus-slash-minus"></i>
+            </button>
+          </td>
+          <td>
+            <a href="{%url 'product_update' product.pk%}" class="btn btn-sm btn-outline-primary" title="Edit"><i
+                class="bi bi-pencil"></i></a>
+            <a href="{%url 'product_delete' product.pk%}" class="btn btn-sm btn-outline-danger" title="Delete"><i
+                class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+
+        <!-- Adjust Modal -->
+        <div class="modal fade" id="adjustModal{{ product.pk }}" tabindex="-1">
+          <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+              <div class="modal-header py-2">
+                <h6 class="modal-title">Adjust: {{ product.name }}</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="post" action="{%url 'product_adjust' product.pk%}">
+                {%csrf_token%}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <div class="modal-body">
+                  <p class="text-muted small mb-2">Current stock: <strong>{{ product.stock_quantity }}</strong></p>
+                  <div class="mb-2">
+                    <label class="form-label small mb-1">Quantity (use – for removal)</label>
+                    {{ adjust_form.quantity }}
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small mb-1">Reason</label>
+                    {{ adjust_form.reason }}
+                  </div>
+                  <div class="mb-0">
+                    <label class="form-label small mb-1">Note (optional)</label>
+                    {{ adjust_form.notes }}
+                  </div>
+                </div>
+                <div class="modal-footer py-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {%empty%}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">No products found.</td>
+        </tr>
+        {%endfor%}
+      </tbody>
+    </table>
+  </div>
+  {%if page_obj.has_other_pages%}
+  <div class="card-footer bg-white">
+    <nav>
+      <ul class="pagination pagination-sm mb-0 justify-content-center">
+        {%if page_obj.has_previous%}<li class="page-item"><a class="page-link"
+            href="?page={{ page_obj.previous_page_number }}">«</a></li>{%endif%}
+        {%for num in page_obj.paginator.page_range%}
+        <li class="page-item {%if page_obj.number == num%}active{%endif%}"><a class="page-link"
+            href="?page={{ num }}">{{ num }}</a></li>
+        {%endfor%}
+        {%if page_obj.has_next%}<li class="page-item"><a class="page-link"
+            href="?page={{ page_obj.next_page_number }}">»</a></li>{%endif%}
+      </ul>
+    </nav>
+  </div>
+  {%endif%}
+</div>
+{%endblock%}

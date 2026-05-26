@@ -1,0 +1,82 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Customers{%endblock%}
+{%block page_title%}Customers{%endblock%}
+{%block content%}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <span class="text-muted">{{ customers.count }} customer(s)</span>
+  <div class="d-flex gap-2">
+    <a href="{%url 'customer_create'%}" class="btn btn-primary btn-sm">
+      <i class="bi bi-person-plus me-1"></i>Add Customer
+    </a>
+    <a href="{%url 'export_customers' 'excel'%}" class="btn btn-sm btn-outline-success" title="Export Excel">
+      <i class="bi bi-file-earmark-excel me-1"></i>Excel
+    </a>
+    <a href="{%url 'export_customers' 'pdf'%}" class="btn btn-sm btn-outline-danger" title="Export PDF">
+      <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+    </a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Credit Limit</th>
+          <th>Loyalty Pts</th>
+          <th>Address</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for c in customers%}
+        <tr>
+          <td>
+            <a href="{%url 'customer_detail' c.pk%}" class="fw-semibold text-decoration-none">
+              {{ c.name }}
+            </a>
+          </td>
+          <td>{{ c.email|default:"—" }}</td>
+          <td>{{ c.phone|default:"—" }}</td>
+          <td>
+            {%if c.credit_limit%}
+            <span class="badge bg-info text-dark">{{ cfg.currency_symbol }}{{ c.credit_limit|floatformat:0 }}</span>
+            {%else%}—{%endif%}
+          </td>
+          <td>
+            {%if c.loyalty_points%}
+            <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>{{ c.loyalty_points }}</span>
+            {%else%}<span class="text-muted">0</span>{%endif%}
+          </td>
+          <td class="text-muted">{{ c.address|truncatechars:30|default:"—" }}</td>
+          <td class="text-end">
+            <a href="{%url 'customer_detail' c.pk%}" class="btn btn-sm btn-outline-info" title="View Profile">
+              <i class="bi bi-eye"></i>
+            </a>
+            <a href="{%url 'customer_edit' c.pk%}" class="btn btn-sm btn-outline-primary" title="Edit">
+              <i class="bi bi-pencil"></i>
+            </a>
+            {%if user_role == 'Manager'%}
+            <a href="{%url 'customer_delete' c.pk%}" class="btn btn-sm btn-outline-danger" title="Delete">
+              <i class="bi bi-trash"></i>
+            </a>
+            {%endif%}
+          </td>
+        </tr>
+        {%empty%}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">
+            <i class="bi bi-people fs-2 d-block mb-2 opacity-25"></i>
+            No customers found.
+            <a href="{%url 'customer_create'%}" class="d-block mt-2 btn btn-primary btn-sm w-auto mx-auto">Add First
+              Customer</a>
+          </td>
+        </tr>
+        {%endfor%}
+      </tbody>
+    </table>
+  </div>
+</div>
+{%endblock%}

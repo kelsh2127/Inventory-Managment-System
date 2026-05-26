@@ -1,0 +1,43 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Account Reports{%endblock%}
+{%block page_title%}Account Reports{%endblock%}
+{%block content%}
+{%regroup accounts by account_type as type_groups%}
+{%for group in type_groups%}
+<div class="card mb-3">
+  <div class="card-header fw-bold">
+    {%if group.grouper == 'ASSET'%}Assets
+    {%elif group.grouper == 'LIABILITY'%}Liabilities
+    {%elif group.grouper == 'EQUITY'%}Equity
+    {%elif group.grouper == 'INCOME'%}Income
+    {%else%}Expenses{%endif%}
+  </div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead><tr><th>Code</th><th>Account Name</th><th>Balance</th></tr></thead>
+      <tbody>
+      {%for a in group.list%}
+      <tr>
+        <td><code>{{ a.code }}</code></td>
+        <td>{{ a.name }}</td>
+        <td><strong>{{ a.balance }}</strong></td>
+      </tr>
+      {%endfor%}
+      </tbody>
+      <tfoot>
+        <tr class="table-light">
+          <td colspan="2" class="text-end fw-bold">Subtotal</td>
+          <td class="fw-bold">
+            {%with total=0%}
+              {%for a in group.list%}{{ a.balance }}{%endfor%}
+            {%endwith%}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{%empty%}
+<div class="alert alert-info">No accounts found. <a href="{%url 'account_create'%}">Add accounts</a> to get started.</div>
+{%endfor%}
+{%endblock%}

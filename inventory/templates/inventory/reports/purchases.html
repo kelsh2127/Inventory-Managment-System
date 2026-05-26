@@ -1,0 +1,76 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Purchases Report{%endblock%}
+{%block page_title%}Purchases Report{%endblock%}
+{%block content%}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <span class="text-muted">{{ orders|length }} order(s)</span>
+  <div class="d-flex gap-2">
+    <a href="{%url 'export_purchases_report' 'excel'%}" class="btn btn-sm btn-outline-success">
+      <i class="bi bi-file-earmark-excel me-1"></i>Excel
+    </a>
+    <a href="{%url 'export_purchases_report' 'pdf'%}" class="btn btn-sm btn-outline-danger">
+      <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+    </a>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <span class="fw-semibold">Total Purchases:</span>
+    <span class="fs-5 fw-bold text-primary ms-2">{{ cfg.currency_symbol }}{{ total }}</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>PO #</th>
+          <th>Supplier</th>
+          <th>Store</th>
+          <th>Order Date</th>
+          <th>Expected</th>
+          <th>Status</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for o in orders%}
+        <tr>
+          <td><a href="{%url 'po_detail' o.pk%}" class="fw-semibold text-decoration-none">{{ o }}</a></td>
+          <td>{{ o.supplier }}</td>
+          <td>{{ o.store|default:"—" }}</td>
+          <td>{{ o.order_date }}</td>
+          <td>{{ o.expected_date|default:"—" }}</td>
+          <td>
+            {%if o.status == 'RECEIVED'%}<span class="badge bg-success">{{ o.get_status_display }}</span>
+            {%elif o.status == 'CANCELLED'%}<span class="badge bg-danger">{{ o.get_status_display }}</span>
+            {%elif o.status == 'ORDERED'%}<span class="badge bg-primary">{{ o.get_status_display }}</span>
+            {%else%}<span class="badge bg-secondary">{{ o.get_status_display }}</span>{%endif%}
+          </td>
+          <td class="fw-semibold">{{ cfg.currency_symbol }}{{ o.total }}</td>
+        </tr>
+        {%empty%}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">
+            <i class="bi bi-clipboard-x fs-2 d-block mb-2 opacity-25"></i>No purchase data.
+          </td>
+        </tr>
+        {%endfor%}
+      </tbody>
+      {%if orders%}
+      <tfoot class="table-light">
+        <tr>
+          <td colspan="6" class="text-end fw-semibold">Grand Total:</td>
+          <td class="fw-bold text-primary">{{ cfg.currency_symbol }}{{ total }}</td>
+        </tr>
+      </tfoot>
+      {%endif%}
+    </table>
+  </div>
+</div>
+{%endblock%}

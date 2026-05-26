@@ -1,0 +1,93 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Inventory Valuation Report{%endblock%}
+{%block page_title%}Inventory Valuation Report{%endblock%}
+{%block content%}
+
+<!-- Header with export buttons -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <span class="text-muted">{{ products.count }} product(s)</span>
+  <div class="d-flex gap-2">
+    <a href="{%url 'export_inventory_report' 'excel'%}" class="btn btn-sm btn-outline-success">
+      <i class="bi bi-file-earmark-excel me-1"></i>Excel
+    </a>
+    <a href="{%url 'export_inventory_report' 'pdf'%}" class="btn btn-sm btn-outline-danger">
+      <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+    </a>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="card p-3 border-start border-primary border-4">
+      <p class="text-muted small mb-1">Total Products</p>
+      <h4 class="fw-bold mb-0">{{ products.count }}</h4>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card p-3 border-start border-success border-4">
+      <p class="text-muted small mb-1">Total Inventory Value</p>
+      <h4 class="fw-bold mb-0 text-success">{{ settings.currency_symbol }}{{ total_value|floatformat:2 }}</h4>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card p-3 border-start border-danger border-4">
+      <p class="text-muted small mb-1">Low Stock Items</p>
+      <h4 class="fw-bold mb-0 text-danger">{{ low_count }}</h4>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white fw-semibold">Full Inventory — Cost Price × Quantity</div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>SKU</th>
+          <th>Category</th>
+          <th>Supplier</th>
+          <th>Cost Price</th>
+          <th>Sell Price</th>
+          <th>Stock</th>
+          <th>Value</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for p in products%}
+        <tr class="{%if p.is_low_stock%}table-warning{%endif%}">
+          <td><a href="{%url 'product_detail' p.pk%}" class="text-decoration-none fw-semibold">{{ p.name }}</a></td>
+          <td class="text-muted small">{{ p.sku }}</td>
+          <td>{{ p.category.name|default:'—' }}</td>
+          <td>{{ p.supplier.name|default:'—' }}</td>
+          <td>{{ settings.currency_symbol }}{{ p.cost_price }}</td>
+          <td>{{ settings.currency_symbol }}{{ p.price }}</td>
+          <td>{{ p.stock_quantity }}</td>
+          <td class="fw-semibold">{{ settings.currency_symbol }}{{ p.stock_value|floatformat:2 }}</td>
+          <td>
+            {%if p.is_low_stock%}
+            <span class="badge bg-danger">Low Stock</span>
+            {%else%}
+            <span class="badge bg-success">OK</span>
+            {%endif%}
+          </td>
+        </tr>
+        {%empty%}
+        <tr>
+          <td colspan="9" class="text-center text-muted py-4">No products.</td>
+        </tr>
+        {%endfor%}
+      </tbody>
+      <tfoot class="table-light">
+        <tr>
+          <td colspan="7" class="text-end fw-semibold">Total Value:</td>
+          <td class="fw-bold text-success">{{ settings.currency_symbol }}{{ total_value|floatformat:2 }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{%endblock%}

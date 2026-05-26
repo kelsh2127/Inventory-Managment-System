@@ -1,0 +1,71 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Add User{%endblock%}
+{%block page_title%}User Settings — Add User{%endblock%}
+{%block content%}
+<form method="post">{%csrf_token%}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-bold"><i class="bi bi-person-plus me-2"></i>Account Information</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+          {{ form.username }}
+          {%if form.username.errors%}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{%endif%}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+          {{ form.email }}
+          {%if form.email.errors%}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{%endif%}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+          {{ form.password1 }}
+          {%if form.password1.errors%}<div class="text-danger small mt-1">{{ form.password1.errors|join:", " }}</div>{%endif%}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+          {{ form.password2 }}
+          {%if form.password2.errors%}<div class="text-danger small mt-1">{{ form.password2.errors|join:", " }}</div>{%endif%}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-bold"><i class="bi bi-person-vcard me-2"></i>Personal Information</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
+          {{ form.first_name }}
+          {%if form.first_name.errors%}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{%endif%}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Last Name <span class="text-danger">*</span></label>
+          {{ form.last_name }}
+          {%if form.last_name.errors%}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{%endif%}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Phone Number</label>
+          <input type="tel" name="phone" class="form-control" placeholder="e.g. +1 234 567 8900">
+          <small class="text-muted">Stored in user profile</small>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Role <span class="text-danger">*</span></label>
+          <select name="role" class="form-select" required>
+            <option value="" disabled selected>— Select a role —</option>
+            <option value="Manager">Manager</option>
+            <option value="Sales Officer">Sales Officer</option>
+          </select>
+          <small class="text-muted">Managers have full access. Sales Officers have limited access.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mt-4 d-flex gap-2">
+  <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-lg me-1"></i>Create User</button>
+  <a href="{%url 'user_list'%}" class="btn btn-outline-secondary">Cancel</a>
+</div>
+</form>
+{%endblock%}

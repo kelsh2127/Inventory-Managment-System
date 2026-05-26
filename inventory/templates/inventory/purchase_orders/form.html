@@ -1,0 +1,51 @@
+{%extends 'inventory/base.html'%}
+{%block title%}{{ title }}{%endblock%}
+{%block page_title%}{{ title }}{%endblock%}
+{%block content%}
+<form method="post">{%csrf_token%}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-bold">Order Details</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Supplier <span class="text-danger">*</span></label>
+          {{ form.supplier }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Store</label>
+          {{ form.store }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Status</label>
+          {{ form.status }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Notes</label>
+          {{ form.notes }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-bold">Dates</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Order Date</label>
+          {{ form.order_date }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Expected Delivery Date</label>
+          {{ form.expected_date }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mt-4 d-flex gap-2">
+  <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-lg me-1"></i>Save</button>
+  <a href="{%url 'po_list'%}" class="btn btn-outline-secondary">Cancel</a>
+</div>
+</form>
+{%endblock%}

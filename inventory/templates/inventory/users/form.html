@@ -1,0 +1,69 @@
+{%extends 'inventory/base.html'%}
+{%load crispy_forms_tags%}
+{%block title%}{{ title }}{%endblock%}
+{%block page_title%}{{ title }}{%endblock%}
+{%block content%}
+<form method="post">{%csrf_token%}
+<div class="row g-4">
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-bold"><i class="bi bi-person me-2"></i>Account Details</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">First Name</label>
+          {{ form.first_name }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Last Name</label>
+          {{ form.last_name }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email</label>
+          {{ form.email }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Phone</label>
+          <input type="tel" name="phone" value="{{ profile.phone|default:'' }}" class="form-control" placeholder="e.g. +1 234 567 8900">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-bold"><i class="bi bi-shield-check me-2"></i>Permissions</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="form-check form-switch">
+            {{ form.is_staff }}
+            <label class="form-check-label fw-semibold" for="{{ form.is_staff.id_for_label }}">Staff Access</label>
+            <small class="d-block text-muted">Can access admin areas</small>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="form-check form-switch">
+            {{ form.is_active }}
+            <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">Active</label>
+            <small class="d-block text-muted">Inactive users cannot log in</small>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Groups / Roles</label>
+          {{ form.groups }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="mt-4 d-flex gap-2">
+  <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-lg me-1"></i>Save</button>
+  <a href="{%url 'user_list'%}" class="btn btn-outline-secondary">Cancel</a>
+</div>
+</form>
+{%endblock%}

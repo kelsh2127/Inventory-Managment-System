@@ -1,0 +1,37 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Chart of Accounts{%endblock%}
+{%block page_title%}Chart of Accounts{%endblock%}
+{%block content%}
+<div class="d-flex justify-content-between mb-3">
+  <span class="text-muted">{{ accounts.count }} account(s)</span>
+  <a href="{%url 'account_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Account</a>
+</div>
+<div class="card"><div class="card-body p-0">
+<table class="table table-hover mb-0">
+  <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Parent</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {%for a in accounts%}
+  <tr>
+    <td><code>{{ a.code }}</code></td>
+    <td>{{ a.name }}</td>
+    <td>
+      {%if a.account_type == 'ASSET'%}<span class="badge bg-primary">Asset</span>
+      {%elif a.account_type == 'LIABILITY'%}<span class="badge bg-warning text-dark">Liability</span>
+      {%elif a.account_type == 'EQUITY'%}<span class="badge bg-success">Equity</span>
+      {%elif a.account_type == 'INCOME'%}<span class="badge bg-info text-dark">Income</span>
+      {%else%}<span class="badge bg-danger">Expense</span>{%endif%}
+    </td>
+    <td>{{ a.parent|default:"—" }}</td>
+    <td><strong>{{ a.balance }}</strong></td>
+    <td>{%if a.is_active%}<span class="badge bg-success">Active</span>{%else%}<span class="badge bg-secondary">Inactive</span>{%endif%}</td>
+    <td>
+      <a href="{%url 'account_edit' a.pk%}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+      <a href="{%url 'account_delete' a.pk%}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+    </td>
+  </tr>
+  {%empty%}<tr><td colspan="7" class="text-center text-muted">No accounts defined.</td></tr>
+  {%endfor%}
+  </tbody>
+</table>
+</div></div>
+{%endblock%}

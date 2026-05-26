@@ -1,0 +1,6 @@
+{%if t.transaction_type == 'RESTOCK'%}<span class="badge bg-success">Restock</span>
+{%elif t.transaction_type == 'SALE'%}<span class="badge bg-primary">Sale</span>
+{%elif t.transaction_type == 'RETURN'%}<span class="badge bg-info text-dark">Return</span>
+{%elif t.transaction_type == 'DAMAGE'%}<span class="badge bg-warning text-dark">Damage</span>
+{%elif t.transaction_type == 'ADJUST'%}<span class="badge bg-secondary">Adjust</span>
+{%else%}<span class="badge bg-secondary">{{ t.transaction_type }}</span>{%endif%}

@@ -1,0 +1,32 @@
+<ul class="nav nav-tabs mb-0" role="tablist">
+  <li class="nav-item">
+    <a class="nav-link {%if active == 'company'%}active{%endif%}" href="{%url 'settings_company'%}">
+      <i class="bi bi-building me-1"></i>Company Info
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {%if active == 'currency'%}active{%endif%}" href="{%url 'settings_currency'%}">
+      <i class="bi bi-currency-dollar me-1"></i>Currency
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {%if active == 'tax'%}active{%endif%}" href="{%url 'settings_tax'%}">
+      <i class="bi bi-percent me-1"></i>Tax
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {%if active == 'theme'%}active{%endif%}" href="{%url 'settings_theme'%}">
+      <i class="bi bi-palette me-1"></i>Theme
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {%if active == 'email'%}active{%endif%}" href="{%url 'settings_email'%}">
+      <i class="bi bi-envelope me-1"></i>Email / SMTP
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {%if active == 'general'%}active{%endif%}" href="{%url 'system_settings'%}">
+      <i class="bi bi-sliders me-1"></i>All Settings
+    </a>
+  </li>
+</ul>

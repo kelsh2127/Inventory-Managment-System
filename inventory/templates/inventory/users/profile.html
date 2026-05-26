@@ -1,0 +1,199 @@
+{%extends 'inventory/base.html'%}
+{%block title%}My Profile{%endblock%}
+{%block page_title%}My Profile{%endblock%}
+{%block content%}
+<div class="row g-4" style="max-width:780px">
+
+  <!-- Avatar card -->
+  <div class="col-md-4">
+    <div class="card text-center p-4">
+      {%if user_profile.avatar%}
+      <img src="{{ user_profile.avatar.url }}" alt="avatar" class="rounded-circle mx-auto mb-3"
+        style="width:100px;height:100px;object-fit:cover;border:3px solid #3a7bd5;">
+      {%else%}
+      <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+        style="width:100px;height:100px;background:#3a7bd5;font-size:2.5rem;color:#fff;">
+        {{ user.get_full_name|default:user.username|slice:":1"|upper }}
+      </div>
+      {%endif%}
+      <h6 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h6>
+      <small class="text-muted">{{ user.email }}</small>
+      <div class="mt-2">
+        <small class="text-muted"><i class="bi bi-person me-1"></i>@{{ user.username }}</small>
+      </div>
+      {%if user.is_staff%}<span class="badge bg-primary mt-2">Staff</span>{%endif%}
+    </div>
+  </div>
+
+  <!-- Right column: two cards stacked -->
+  <div class="col-md-8 d-flex flex-column gap-4">
+
+    <!-- ── Edit Profile ── -->
+    <div class="card">
+      <div class="card-header fw-bold"><i class="bi bi-person-gear me-2"></i>Edit Profile</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {%csrf_token%}
+          <input type="hidden" name="action" value="profile">
+          <div class="row g-3">
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Username</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-at"></i></span>
+                <input type="text" name="username" value="{{ user.username }}" class="form-control" minlength="3"
+                  required autocomplete="username">
+              </div>
+              <small class="text-muted">Changing your username will require you to log in again with the new
+                one.</small>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">First Name</label>
+              <input type="text" name="first_name" value="{{ user.first_name }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Last Name</label>
+              <input type="text" name="last_name" value="{{ user.last_name }}" class="form-control">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Email</label>
+              <input type="email" name="email" value="{{ user.email }}" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Phone</label>
+              <input type="text" name="phone" value="{{ user_profile.phone }}" class="form-control">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Bio</label>
+              <textarea name="bio" class="form-control" rows="2">{{ user_profile.bio }}</textarea>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Profile Picture</label>
+              {%if user_profile.avatar%}
+              <div class="mb-2">
+                <img src="{{ user_profile.avatar.url }}" alt="current"
+                  style="height:50px;width:50px;object-fit:cover;border-radius:50%;border:2px solid #ddd;">
+                <small class="text-muted ms-2">Current photo</small>
+              </div>
+              {%endif%}
+              <input type="file" name="avatar" class="form-control" accept="image/*">
+              <small class="text-muted">JPG, PNG — max 2MB. Square images work best.</small>
+            </div>
+
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-success px-4">
+              <i class="bi bi-check-lg me-1"></i>Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── Change Password ── -->
+    <div class="card">
+      <div class="card-header fw-bold"><i class="bi bi-shield-lock me-2"></i>Change Password</div>
+      <div class="card-body">
+        <form method="post" id="pwForm">
+          {%csrf_token%}
+          <input type="hidden" name="action" value="password">
+          <div class="row g-3">
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Current Password</label>
+              <div class="input-group">
+                <input type="password" name="current_password" id="cur_pw" class="form-control"
+                  placeholder="Enter current password" autocomplete="current-password">
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePw('cur_pw','eye0')">
+                  <i class="bi bi-eye" id="eye0"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">New Password</label>
+              <div class="input-group">
+                <input type="password" name="new_password" id="new_pw" class="form-control"
+                  placeholder="Min 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePw('new_pw','eye1')">
+                  <i class="bi bi-eye" id="eye1"></i>
+                </button>
+              </div>
+              <div class="mt-1" id="pw_strength_bar"
+                style="height:4px;border-radius:2px;background:#e5e7eb;overflow:hidden;">
+                <div id="pw_strength_fill" style="height:100%;width:0;transition:width .3s,background .3s;"></div>
+              </div>
+              <small id="pw_strength_label" class="text-muted"></small>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Confirm New Password</label>
+              <div class="input-group">
+                <input type="password" name="confirm_password" id="conf_pw" class="form-control"
+                  placeholder="Repeat new password" autocomplete="new-password">
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePw('conf_pw','eye2')">
+                  <i class="bi bi-eye" id="eye2"></i>
+                </button>
+              </div>
+              <small id="pw_match_label" class="text-muted"></small>
+            </div>
+
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-key me-1"></i>Update Password
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div><!-- end right col -->
+</div>
+
+<script>
+  function togglePw(inputId, iconId) {
+    var inp = document.getElementById(inputId);
+    var icon = document.getElementById(iconId);
+    if (inp.type === 'password') { inp.type = 'text'; icon.className = 'bi bi-eye-slash'; }
+    else { inp.type = 'password'; icon.className = 'bi bi-eye'; }
+  }
+
+  function checkStrength(val) {
+    var fill = document.getElementById('pw_strength_fill');
+    var label = document.getElementById('pw_strength_label');
+    if (!val) { fill.style.width = '0'; label.textContent = ''; return; }
+    var score = 0;
+    if (val.length >= 8) score++;
+    if (val.length >= 12) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    var levels = [
+      { w: '20%', bg: '#ef4444', text: 'Very weak' },
+      { w: '40%', bg: '#f97316', text: 'Weak' },
+      { w: '60%', bg: '#eab308', text: 'Fair' },
+      { w: '80%', bg: '#22c55e', text: 'Strong' },
+      { w: '100%', bg: '#16a34a', text: 'Very strong' },
+    ];
+    var lvl = levels[Math.min(score, 4)];
+    fill.style.width = lvl.w;
+    fill.style.background = lvl.bg;
+    label.textContent = lvl.text;
+    label.style.color = lvl.bg;
+  }
+
+  document.getElementById('conf_pw').addEventListener('input', function () {
+    var lbl = document.getElementById('pw_match_label');
+    var newPw = document.getElementById('new_pw').value;
+    if (!this.value) { lbl.textContent = ''; return; }
+    if (this.value === newPw) { lbl.textContent = '✓ Passwords match'; lbl.style.color = '#22c55e'; }
+    else { lbl.textContent = '✗ Passwords do not match'; lbl.style.color = '#ef4444'; }
+  });
+</script>
+{%endblock%}

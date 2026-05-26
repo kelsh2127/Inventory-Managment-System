@@ -1,0 +1,691 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Dashboard{%endblock%}
+{%block page_title%}Dashboard{%endblock%}
+{%block content%}
+
+<!-- Row 1: Primary KPIs -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="kpi-primary">
+      <div class="kpi-top">
+        <span class="kpi-label">Cash Sales</span>
+        <span class="kpi-icon" style="background:#eef2ff;color:#4f6ef7;"><i class="bi bi-cash-stack"></i></span>
+      </div>
+      <div class="kpi-number">{{ cash_sales }}</div>
+      <div class="kpi-meta">
+        <span class="kpi-sub">Completed</span>
+        {%if sales_trend >= 0%}
+        <span class="kpi-trend up"><i class="bi bi-arrow-up-short"></i>{{ sales_trend }}% vs last week</span>
+        {%else%}
+        <span class="kpi-trend down"><i class="bi bi-arrow-down-short"></i>{{ sales_trend|slice:"1:" }}% vs last
+          week</span>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-primary">
+      <div class="kpi-top">
+        <span class="kpi-label">Credit Sales</span>
+        <span class="kpi-icon" style="background:#f3eeff;color:#8b5cf6;"><i class="bi bi-credit-card"></i></span>
+      </div>
+      <div class="kpi-number">{{ pending_sales }}</div>
+      <div class="kpi-meta"><span class="kpi-sub">Pending</span></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-primary">
+      <div class="kpi-top">
+        <span class="kpi-label">Active Leases</span>
+        <span class="kpi-icon" style="background:#e6f7f1;color:#10b981;"><i class="bi bi-calendar-check"></i></span>
+      </div>
+      <div class="kpi-number">{{ active_leases }}</div>
+      <div class="kpi-meta">
+        <span class="kpi-sub">of {{ total_leases }} total</span>
+        {%if overdue_leases%}<span class="kpi-trend down"><i class="bi bi-exclamation-triangle"></i> {{ overdue_leases }} overdue</span>{%endif%}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-primary kpi-highlight">
+      <div class="kpi-top">
+        <span class="kpi-label">Stock Value</span>
+        <span class="kpi-icon" style="background:#fff7e6;color:#f59e0b;"><i class="bi bi-pie-chart"></i></span>
+      </div>
+      <div class="kpi-number" style="font-size:1.6rem;">{{ cfg.currency_symbol }}{{ total_stock_value|floatformat:0 }}
+      </div>
+      <div class="kpi-meta">
+        <span class="kpi-sub">{{ total_products }} products</span>
+        {%if low_stock_count%}<span class="kpi-trend down"><i class="bi bi-exclamation-circle"></i> {{ low_stock_count }} low</span>{%endif%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 2: Secondary KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-secondary">
+      <div class="kpi-sec-icon" style="background:#e0f2fe;color:#0284c7;"><i class="bi bi-people-fill"></i></div>
+      <div style="flex:1;min-width:0;">
+        <div class="kpi-sec-val">{{ active_users }}<span class="kpi-sec-total">/{{ total_users }}</span></div>
+        <div class="kpi-sec-label">Users Active</div>
+        <div class="progress mt-1" style="height:3px;border-radius:3px;background:#e2e8f0;">
+          {%if total_users%}<div class="progress-bar"
+            style="width:{%widthratio active_users total_users 100%}%;background:#0284c7;border-radius:3px;"></div>
+          {%endif%}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-secondary">
+      <div class="kpi-sec-icon" style="background:#fdf2f8;color:#db2777;"><i class="bi bi-person-badge"></i></div>
+      <div>
+        <div class="kpi-sec-val">{{ total_customers }}</div>
+        <div class="kpi-sec-label">Total Customers</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-secondary">
+      <div class="kpi-sec-icon" style="background:#fff3e0;color:#ea580c;"><i class="bi bi-shop"></i></div>
+      <div style="flex:1;min-width:0;">
+        <div class="kpi-sec-val">{{ active_stores }}<span class="kpi-sec-total">/{{ total_stores }}</span></div>
+        <div class="kpi-sec-label">Stores Active</div>
+        <div class="progress mt-1" style="height:3px;border-radius:3px;background:#e2e8f0;">
+          {%if total_stores%}<div class="progress-bar"
+            style="width:{%widthratio active_stores total_stores 100%}%;background:#ea580c;border-radius:3px;"></div>
+          {%endif%}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-secondary">
+      <div class="kpi-sec-icon" style="background:#ecfdf5;color:#059669;"><i class="bi bi-box-seam"></i></div>
+      <div style="flex:1;min-width:0;">
+        <div class="kpi-sec-val">{{ active_products }}<span class="kpi-sec-total">/{{ total_products }}</span></div>
+        <div class="kpi-sec-label">Products In Stock</div>
+        <div class="progress mt-1" style="height:3px;border-radius:3px;background:#e2e8f0;">
+          {%if total_products%}<div class="progress-bar"
+            style="width:{%widthratio active_products total_products 100%}%;background:#059669;border-radius:3px;">
+          </div>{%endif%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 3: Sales Chart + Today Summary + Quick Actions -->
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Sales Overview <span class="text-muted fw-normal" style="font-size:.8rem;">— Last 7
+            days</span></span>
+        <a href="{%url 'report_sales'%}" class="btn btn-sm btn-outline-primary">View Report</a>
+      </div>
+      <div class="card-body">
+        {%if total_sales == 0%}
+        <div class="text-center py-5">
+          <i class="bi bi-bar-chart" style="font-size:2.5rem;color:#d1d5db;display:block;margin-bottom:12px;"></i>
+          <p class="text-muted mb-3">No sales data yet</p>
+          <a href="{%url 'sale_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Create First
+            Sale</a>
+        </div>
+        {%else%}
+        <canvas id="salesChart" height="100"></canvas>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold" style="font-size:.85rem;">Today's Summary</span>
+          <span class="text-muted" style="font-size:.75rem;">{{ today|date:"N j" }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-2"
+          style="border-bottom:1px solid var(--bs-border-color,#e9ecef);">
+          <span class="text-muted small">Sales</span><span class="fw-bold">{{ today_sales }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-2"
+          style="border-bottom:1px solid var(--bs-border-color,#e9ecef);">
+          <span class="text-muted small">Revenue</span><span class="fw-bold">{{ cfg.currency_symbol }}{{ today_revenue|floatformat:0 }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-2">
+          <span class="text-muted small">Low Stock Items</span>
+          <span class="fw-bold {%if low_stock_count%}text-danger{%endif%}">{{ low_stock_count }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body py-3">
+        <div class="fw-bold mb-2" style="font-size:.85rem;">Quick Actions</div>
+        <div class="d-grid gap-2">
+          <a href="{%url 'sale_create'%}" class="btn btn-primary btn-sm text-start"><i
+              class="bi bi-cart-plus me-2"></i>New Sale</a>
+          <a href="{%url 'product_create'%}" class="btn btn-outline-secondary btn-sm text-start"><i
+              class="bi bi-plus-circle me-2"></i>Add Product</a>
+          <a href="{%url 'po_create'%}" class="btn btn-outline-secondary btn-sm text-start"><i
+              class="bi bi-file-earmark-plus me-2"></i>Purchase Order</a>
+          <a href="{%url 'po_list'%}" class="btn btn-outline-secondary btn-sm text-start"><i
+              class="bi bi-box-arrow-in-down me-2"></i>Receive Stock</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 4: Stock Summary + Overdue Leases -->
+<div class="row g-3 mb-4">
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Stock Summary</span>
+        <a href="{%url 'report_inventory'%}" class="btn btn-sm btn-outline-secondary">View Report</a>
+      </div>
+      <div class="card-body d-flex align-items-center">
+        {%if total_products == 0%}
+        <div class="text-center w-100 py-3">
+          <i class="bi bi-box" style="font-size:2rem;color:#d1d5db;display:block;margin-bottom:8px;"></i>
+          <p class="text-muted small mb-3">No products yet</p>
+          <a href="{%url 'product_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add
+            Product</a>
+        </div>
+        {%else%}
+        <div class="d-flex align-items-center gap-4 w-100">
+          <div style="position:relative;flex-shrink:0;">
+            <canvas id="stockChart" width="140" height="140"></canvas>
+            <div
+              style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;">
+              <div class="fw-bold" style="font-size:1.4rem;line-height:1;">{{ total_products }}</div>
+              <div style="font-size:.65rem;color:#9ca3af;">items</div>
+            </div>
+          </div>
+          <div style="flex:1;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span style="width:10px;height:10px;border-radius:50%;background:#10b981;flex-shrink:0;"></span>
+                <span class="legend-text small">In Stock</span>
+              </div>
+              <span class="fw-bold legend-text small">{{ in_stock }} {%if total_products%}({%widthratio in_stock
+ total_products 100%}%){%endif%}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;flex-shrink:0;"></span>
+                <span class="legend-text small">Low Stock</span>
+              </div>
+              <span class="fw-bold legend-text small">{{ low_stock_items }} {%if total_products%}({%widthratio
+ low_stock_items total_products 100%}%){%endif%}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-2">
+                <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;flex-shrink:0;"></span>
+                <span class="legend-text small">Out of Stock</span>
+              </div>
+              <span class="fw-bold legend-text small">{{ out_of_stock }} {%if total_products%}({%widthratio out_of_stock
+ total_products 100%}%){%endif%}</span>
+            </div>
+          </div>
+        </div>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Overdue Leases</span>
+        <a href="{%url 'lease_list'%}?status=OVERDUE" class="btn btn-sm btn-outline-danger">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {%if overdue_lease_list%}
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Lease #</th>
+              <th>Customer</th>
+              <th>Product</th>
+              <th>Due Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%for l in overdue_lease_list%}
+            <tr>
+              <td class="fw-semibold">{{ l }}</td>
+              <td>{{ l.customer }}</td>
+              <td>{{ l.product }}</td>
+              <td><span class="text-danger fw-semibold">{{ l.end_date }}</span></td>
+            </tr>
+            {%endfor%}
+          </tbody>
+        </table>
+        {%else%}
+        <div class="text-center py-4">
+          <i class="bi bi-check-circle"
+            style="font-size:2rem;color:#10b981;display:block;margin-bottom:8px;opacity:.6;"></i>
+          <p class="text-muted small">No overdue leases</p>
+        </div>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 5: Recent Sales + Low Stock -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Recent Sales</span>
+        <a href="{%url 'sale_list'%}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {%if recent_sales%}
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Sale #</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%for s in recent_sales%}
+            <tr>
+              <td><a href="{%url 'sale_detail' s.pk%}" class="text-decoration-none fw-semibold">{{ s }}</a></td>
+              <td>{{ s.customer|default:"Walk-in" }}</td>
+              <td>{{ s.sale_date }}</td>
+              <td>
+                {%if s.status == 'COMPLETED'%}<span class="badge bg-success">{{ s.get_status_display }}</span>
+                {%elif s.status == 'CANCELLED'%}<span class="badge bg-danger">{{ s.get_status_display }}</span>
+                {%else%}<span class="badge bg-warning text-dark">{{ s.get_status_display }}</span>{%endif%}
+              </td>
+            </tr>
+            {%endfor%}
+          </tbody>
+        </table>
+        {%else%}
+        <div class="text-center py-4">
+          <i class="bi bi-cart3" style="font-size:2rem;color:#d1d5db;display:block;margin-bottom:8px;"></i>
+          <p class="text-muted small mb-3">No sales yet</p>
+          <a href="{%url 'sale_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Create
+            Sale</a>
+        </div>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Low Stock Alert</span>
+        <a href="{%url 'product_list'%}?low_stock=1" class="btn btn-sm btn-outline-warning">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {%if low_stock_products%}
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th>Min</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%for p in low_stock_products%}
+            <tr>
+              <td><a href="{%url 'product_detail' p.pk%}" class="text-decoration-none fw-semibold">{{ p.name|truncatechars:22 }}</a></td>
+              <td class="text-muted">{{ p.category }}</td>
+              <td><span class="badge bg-danger">{{ p.stock_quantity }}</span></td>
+              <td class="text-muted">{{ p.low_stock_threshold }}</td>
+            </tr>
+            {%endfor%}
+          </tbody>
+        </table>
+        {%else%}
+        <div class="text-center py-4">
+          <i class="bi bi-check-circle"
+            style="font-size:2rem;color:#10b981;display:block;margin-bottom:8px;opacity:.6;"></i>
+          <p class="text-muted small">All stock levels OK</p>
+        </div>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 6: Top Customers + Recent Transactions -->
+<div class="row g-3">
+  <!-- Top Customers -->
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Top Customers</span>
+        <a href="{%url 'customer_list'%}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {%if top_customers%}
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Orders</th>
+              <th>Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%for c in top_customers%}
+            <tr>
+              <td><a href="{%url 'customer_detail' c.pk%}" class="text-decoration-none fw-semibold">{{ c.name|truncatechars:18 }}</a></td>
+              <td><span class="badge bg-primary">{{ c.sale_count }}</span></td>
+              <td>{%if c.loyalty_points%}<span class="text-warning"><i class="bi bi-star-fill"></i> {{ c.loyalty_points }}</span>{%else%}—{%endif%}</td>
+            </tr>
+            {%endfor%}
+          </tbody>
+        </table>
+        {%else%}
+        <div class="text-center py-4 text-muted">
+          <i class="bi bi-people fs-2 d-block mb-2 opacity-25"></i>
+          <p class="small mb-3">No customer data yet</p>
+          <a href="{%url 'customer_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add
+            Customer</a>
+        </div>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Recent Stock Movements</span>
+        <a href="{%url 'transaction_list'%}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {%if recent_transactions%}
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Type</th>
+              <th>Qty</th>
+              <th>By</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%for t in recent_transactions%}
+            <tr>
+              <td class="fw-semibold">{{ t.product.name|truncatechars:28 }}</td>
+              <td>
+                {%if t.transaction_type == 'RESTOCK'%}<span class="badge bg-success">In</span>
+                {%elif t.transaction_type == 'SALE'%}<span class="badge bg-primary">Out</span>
+                {%elif t.transaction_type == 'RETURN'%}<span class="badge bg-info text-dark">Return</span>
+                {%elif t.transaction_type == 'DAMAGE'%}<span class="badge bg-danger">Damage</span>
+                {%else%}<span class="badge bg-secondary">Adj</span>{%endif%}
+              </td>
+              <td class="fw-semibold {%if t.quantity > 0%}text-success{%else%}text-danger{%endif%}">{{ t.quantity|stringformat:"+d" }}</td>
+              <td class="text-muted">{{ t.created_by|default:"—" }}</td>
+              <td class="text-muted">{{ t.created_at|date:"M j" }}</td>
+            </tr>
+            {%endfor%}
+          </tbody>
+        </table>
+        {%else%}
+        <div class="text-center py-4">
+          <i class="bi bi-arrow-left-right" style="font-size:2rem;color:#d1d5db;display:block;margin-bottom:8px;"></i>
+          <p class="text-muted small mb-3">No transactions yet</p>
+          <a href="{%url 'transaction_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Adjust
+            Stock</a>
+        </div>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+</div><!-- end row 6 -->
+
+<style>
+  .kpi-primary {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 20px;
+    transition: box-shadow .2s;
+  }
+
+  .kpi-primary:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
+  }
+
+  .kpi-highlight {
+    border-left: 3px solid #f59e0b;
+  }
+
+  .kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .kpi-label {
+    font-size: .72rem;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  .kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .95rem;
+  }
+
+  .kpi-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .kpi-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .kpi-sub {
+    font-size: .75rem;
+    color: #9ca3af;
+  }
+
+  .kpi-trend {
+    font-size: .72rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 20px;
+  }
+
+  .kpi-trend.up {
+    background: #dcfce7;
+    color: #16a34a;
+  }
+
+  .kpi-trend.down {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .kpi-secondary {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .kpi-sec-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .kpi-sec-val {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.1;
+  }
+
+  .kpi-sec-total {
+    font-size: .85rem;
+    font-weight: 400;
+    color: #9ca3af;
+  }
+
+  .kpi-sec-label {
+    font-size: .72rem;
+    color: #6b7280;
+    margin-top: 1px;
+  }
+
+  .legend-text {
+    color: #374151;
+  }
+
+  body.dark-mode .kpi-primary,
+  body.dark-mode .kpi-secondary {
+    background: #161b22;
+    border-color: #30363d;
+  }
+
+  body.dark-mode .kpi-number,
+  body.dark-mode .kpi-sec-val {
+    color: #e6edf3;
+  }
+
+  body.dark-mode .kpi-label,
+  body.dark-mode .kpi-sec-label {
+    color: #8b949e;
+  }
+
+  body.dark-mode .kpi-sub,
+  body.dark-mode .kpi-sec-total {
+    color: #6e7681;
+  }
+
+  body.dark-mode .legend-text {
+    color: #c9d1d9;
+  }
+
+  body.dark-mode .kpi-trend.up {
+    background: #1a3a2a;
+    color: #4ade80;
+  }
+
+  body.dark-mode .kpi-trend.down {
+    background: #3a1a1a;
+    color: #f87171;
+  }
+
+  body.dark-mode .kpi-highlight {
+    border-left-color: #f59e0b;
+  }
+</style>
+{%endblock%}
+
+{%block extra_js%}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  var isDark = document.body.classList.contains('dark-mode');
+  var gridColor = isDark ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.05)';
+  var textColor = isDark ? '#8b949e' : '#6b7280';
+  {%if total_sales > 0 %}
+  new Chart(document.getElementById('salesChart'), {
+    type: 'line',
+    data: {
+      labels: {{ labels_7d| safe }},
+    datasets: [{
+      label: 'Sales',
+      data: {{ sales_7d| safe }},
+    borderColor: '#4f6ef7',
+    backgroundColor: 'rgba(79,110,247,.08)',
+    borderWidth: 2, tension: 0.4, fill: true,
+    pointRadius: 4, pointBackgroundColor: '#fff',
+    pointBorderColor: '#4f6ef7', pointBorderWidth: 2, pointHoverRadius: 6
+    }]
+  },
+    options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: isDark ? '#1c2128' : '#fff',
+        titleColor: isDark ? '#e6edf3' : '#111827',
+        bodyColor: isDark ? '#8b949e' : '#6b7280',
+        borderColor: isDark ? '#30363d' : '#e9ecef',
+        borderWidth: 1, padding: 10,
+        callbacks: { label: function (c) { return ' ' + c.raw + ' sales'; } }
+      }
+    },
+    scales: {
+      y: { beginAtZero: true, ticks: { color: textColor, stepSize: 1, precision: 0 }, grid: { color: gridColor } },
+      x: { ticks: { color: textColor }, grid: { display: false } }
+    }
+  }
+});
+  {% endif %}
+  {%if total_products > 0 %}
+  new Chart(document.getElementById('stockChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['In Stock', 'Low Stock', 'Out of Stock'],
+      datasets: [{
+        data: [{{ in_stock }}, {{ low_stock_items }}, {{ out_of_stock }}],
+    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+    borderWidth: 3,
+    borderColor: isDark ? '#161b22' : '#fff',
+    hoverOffset: 6
+    }]
+  },
+    options: {
+    cutout: '72%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: isDark ? '#1c2128' : '#fff',
+        titleColor: isDark ? '#e6edf3' : '#111827',
+        bodyColor: isDark ? '#8b949e' : '#6b7280',
+        borderColor: isDark ? '#30363d' : '#e9ecef',
+        borderWidth: 1,
+        callbacks: { label: function (c) { return ' ' + c.label + ': ' + c.raw; } }
+      }
+    },
+    responsive: false
+  }
+});
+  {% endif %}
+</script>
+{%endblock%}

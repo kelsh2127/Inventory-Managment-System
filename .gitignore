@@ -1,0 +1,94 @@
+# =============================================================
+#  Inventory Management System — .gitignore
+#  Django 4.2 / Python 3.14 / MySQL
+# =============================================================
+
+# ── Secrets & environment ─────────────────────────────────────
+.env
+.env.local
+.env.*.local
+local_settings.py
+# .env.example is safe to commit — it contains no real secrets
+!.env.example
+
+# ── Python bytecode ───────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# ── Virtual environments ──────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Django generated files ────────────────────────────────────
+staticfiles/          # output of collectstatic — never commit
+*.log
+db.sqlite3
+db.sqlite3-journal
+
+# ── User-uploaded media ───────────────────────────────────────
+# Back up the media/ folder separately; do not commit binary uploads
+media/
+
+# ── Database backups ──────────────────────────────────────────
+backups/
+
+# ── IDE & editor ──────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS artefacts ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ── Testing & coverage ────────────────────────────────────────
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+htmlcov/
+.pytest_cache/
+.hypothesis/
+nosetests.xml
+test-results/
+
+# ── Type checkers ─────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+
+# ── Distribution / packaging ──────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+MANIFEST
+
+# ── Compiled translations ─────────────────────────────────────
+*.mo
+*.pot
+
+# ── Node (if frontend tooling is added) ───────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log
+
+# ── One-off utility / debug scripts ──────────────────────────
+fix_*.py
+repair_*.py
+full_check.py

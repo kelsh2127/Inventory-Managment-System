@@ -1,0 +1,54 @@
+{%extends 'inventory/base.html'%}
+{%load crispy_forms_tags%}
+{%block title%}{{ rcv }}{%endblock%}
+{%block page_title%}{{ rcv }}{%endblock%}
+{%block content%}
+<div class="row">
+  <div class="col-md-8">
+    <div class="card mb-3">
+      <div class="card-header">Items Received</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Unit Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%for item in rcv.items.all%}
+            <tr>
+              <td>{{ item.product.name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.unit_cost }}</td>
+            </tr>
+            {%empty%}<tr>
+              <td colspan="3" class="text-muted text-center">No items yet.</td>
+            </tr>
+            {%endfor%}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Add Item</div>
+      <div class="card-body">
+        <form method="post">{%csrf_token%}{{ item_form|crispy }}<button class="btn btn-primary btn-sm">Receive</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <p><strong>PO:</strong> {{ rcv.purchase_order|default:"-" }}</p>
+        <p><strong>Store:</strong> {{ rcv.store|default:"-" }}</p>
+        <p><strong>Date:</strong> {{ rcv.received_date }}</p>
+        <p><strong>Notes:</strong> {{ rcv.notes|default:"-" }}</p>
+        <a href="{%url 'po_list'%}" class="btn btn-secondary btn-sm w-100">Back</a>
+      </div>
+    </div>
+  </div>
+</div>
+{%endblock%}

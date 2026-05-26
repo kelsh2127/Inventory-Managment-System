@@ -1,0 +1,24 @@
+{%extends 'inventory/base.html'%}
+{%block title%}{{ msg.subject }}{%endblock%}
+{%block page_title%}{{ msg.subject }}{%endblock%}
+{%block content%}
+<div class="card" style="max-width:700px">
+  <div class="card-header">
+    <div class="d-flex justify-content-between">
+      <div>
+        <strong>From:</strong> {{ msg.sender.get_full_name|default:msg.sender.username }}<br>
+        <strong>To:</strong> {{ msg.recipient.get_full_name|default:msg.recipient.username }}
+      </div>
+      <small class="text-muted">{{ msg.created_at|date:"Y-m-d H:i" }}</small>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>{{ msg.body|linebreaks }}</p>
+  </div>
+  <div class="card-footer d-flex gap-2">
+    <a href="{%url 'message_inbox'%}" class="btn btn-secondary btn-sm">Back to Inbox</a>
+    <a href="{%url 'message_compose'%}?reply={{ msg.sender.pk }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-reply"></i> Reply</a>
+    <a href="{%url 'message_delete' msg.pk%}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+  </div>
+</div>
+{%endblock%}

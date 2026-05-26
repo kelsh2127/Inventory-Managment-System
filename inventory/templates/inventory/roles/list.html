@@ -1,0 +1,27 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Roles & Permissions{%endblock%}
+{%block page_title%}Roles & Permissions{%endblock%}
+{%block content%}
+<div class="d-flex justify-content-between mb-3">
+  <span class="text-muted">{{ groups.count }} role(s)</span>
+  <a href="{%url 'role_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Role</a>
+</div>
+<div class="card"><div class="card-body p-0">
+<table class="table table-hover mb-0">
+  <thead><tr><th>Role Name</th><th>Permissions</th><th></th></tr></thead>
+  <tbody>
+  {%for g in groups%}
+  <tr>
+    <td><strong>{{ g.name }}</strong></td>
+    <td><span class="badge bg-secondary">{{ g.permissions.count }} permissions</span></td>
+    <td>
+      <a href="{%url 'role_edit' g.pk%}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+      <a href="{%url 'role_delete' g.pk%}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+    </td>
+  </tr>
+  {%empty%}<tr><td colspan="3" class="text-center text-muted">No roles defined.</td></tr>
+  {%endfor%}
+  </tbody>
+</table>
+</div></div>
+{%endblock%}

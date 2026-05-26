@@ -1,0 +1,54 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Leases{%endblock%}
+{%block page_title%}Leases{%endblock%}
+{%block content%}
+<div class="d-flex justify-content-between mb-3">
+  <span class="text-muted">{{ leases.count }} lease(s)</span>
+  <a href="{%url 'lease_create'%}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> New Lease</a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Lease #</th>
+          <th>Customer</th>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for l in leases%}
+        <tr>
+          <td>{{ l }}</td>
+          <td>{{ l.customer }}</td>
+          <td>{{ l.product }}</td>
+          <td>{{ l.quantity }}</td>
+          <td>{{ l.start_date }}</td>
+          <td>{{ l.end_date }}</td>
+          <td>
+            {%if l.status == 'ACTIVE'%}<span class="badge bg-success">Active</span>
+            {%elif l.status == 'OVERDUE'%}<span class="badge bg-danger">Overdue</span>
+            {%elif l.status == 'RETURNED'%}<span class="badge bg-secondary">Returned</span>
+            {%else%}<span class="badge bg-warning text-dark">{{ l.get_status_display }}</span>{%endif%}
+          </td>
+          <td>{{ l.total_cost }}</td>
+          <td>
+            <a href="{%url 'lease_edit' l.pk%}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <a href="{%url 'lease_delete' l.pk%}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {%empty%}<tr>
+          <td colspan="9" class="text-center text-muted">No leases found.</td>
+        </tr>
+        {%endfor%}
+      </tbody>
+    </table>
+  </div>
+</div>
+{%endblock%}

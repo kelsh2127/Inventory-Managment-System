@@ -1,0 +1,44 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Sent Messages{%endblock%}
+{%block page_title%}Sent Messages{%endblock%}
+{%block content%}
+<div class="d-flex gap-2 mb-3">
+  <a href="{%url 'message_compose'%}" class="btn btn-primary btn-sm"><i class="bi bi-pencil-square"></i> Compose</a>
+  <a href="{%url 'message_inbox'%}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-inbox"></i> Inbox</a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>To</th>
+          <th>Subject</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for m in msgs%}
+        <tr>
+          <td>{{ m.recipient.get_full_name|default:m.recipient.username }}</td>
+          <td><a href="{%url 'message_read' m.pk%}">{{ m.subject }}</a></td>
+          <td>{{ m.created_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            <form method="post" action="{%url 'message_delete' m.pk%}" class="d-inline"
+              onsubmit="return confirm('Delete this message?')">
+              {%csrf_token%}
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {%empty%}<tr>
+          <td colspan="4" class="text-center text-muted">No sent messages.</td>
+        </tr>
+        {%endfor%}
+      </tbody>
+    </table>
+  </div>
+</div>
+{%endblock%}

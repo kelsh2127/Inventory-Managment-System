@@ -1,0 +1,96 @@
+{%extends 'inventory/base.html'%}
+{%block title%}{{ product.name }}{%endblock%}
+{%block page_title%}Product Detail{%endblock%}
+{%block content%}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        {%if product.image%}
+          <img src="{{ product.image.url }}" class="img-fluid rounded mb-3" style="max-height:200px;" alt="{{ product.name }}">
+        {%else%}
+          <div class="bg-light rounded d-flex align-items-center justify-content-center mb-3" style="height:130px;">
+            <i class="bi bi-image fs-1 text-muted"></i>
+          </div>
+        {%endif%}
+        <h5 class="fw-bold mb-0">{{ product.name }}</h5>
+        <p class="text-muted small mb-2">SKU: {{ product.sku }}</p>
+        {%if product.is_low_stock%}
+          <span class="badge bg-danger fs-6">⚠ Low Stock — {{ product.stock_quantity }} left</span>
+        {%else%}
+          <span class="badge bg-success fs-6">In Stock — {{ product.stock_quantity }}</span>
+        {%endif%}
+      </div>
+    </div>
+
+    <!-- Quick Adjust Card -->
+    <div class="card mt-3">
+      <div class="card-header bg-white fw-semibold small">Quick Stock Adjustment</div>
+      <div class="card-body">
+        <form method="post" action="{%url 'product_adjust' product.pk%}">
+          {%csrf_token%}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <div class="mb-2">
+            <label class="form-label small mb-1">Quantity (– to remove)</label>
+            {{ adjust_form.quantity }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label small mb-1">Reason</label>
+            {{ adjust_form.reason }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label small mb-1">Note</label>
+            {{ adjust_form.notes }}
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Apply Adjustment</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card mb-3">
+      <div class="card-body">
+        <table class="table table-borderless mb-0 small">
+          <tr><th style="width:40%">Category</th><td>{{ product.category.name|default:'—' }}</td></tr>
+          <tr><th>Supplier</th><td>{{ product.supplier.name|default:'—' }}</td></tr>
+          <tr><th>Selling Price</th><td>{{ settings.currency_symbol }}{{ product.price }}</td></tr>
+          <tr><th>Cost Price</th><td>{{ settings.currency_symbol }}{{ product.cost_price }}</td></tr>
+          <tr><th>Stock Value</th><td><strong>{{ settings.currency_symbol }}{{ product.stock_value|floatformat:2 }}</strong></td></tr>
+          <tr><th>Reorder Level</th><td>{{ product.low_stock_threshold }}</td></tr>
+          <tr><th>Description</th><td>{{ product.description|default:'—' }}</td></tr>
+          <tr><th>Added</th><td>{{ product.created_at|date:"M d, Y" }}</td></tr>
+        </table>
+        <div class="d-flex gap-2 mt-3">
+          <a href="{%url 'product_update' product.pk%}" class="btn btn-primary btn-sm">Edit</a>
+          <a href="{%url 'product_delete' product.pk%}" class="btn btn-outline-danger btn-sm">Delete</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">Transaction History (last 30)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Type</th><th>Qty</th><th>Notes</th><th>By</th><th>Date</th></tr></thead>
+          <tbody>
+            {%for t in transactions%}
+            <tr>
+              <td>{%include 'inventory/partials/txn_badge.html' with t=t%}</td>
+              <td class="{%if t.quantity >= 0%}text-success{%else%}text-danger{%endif%} fw-semibold">
+                {{ t.quantity|stringformat:"+d" }}
+              </td>
+              <td class="text-muted small">{{ t.notes|default:'—' }}</td>
+              <td class="small">{{ t.created_by.username|default:'—' }}</td>
+              <td class="text-muted small">{{ t.created_at|date:"M d, H:i" }}</td>
+            </tr>
+            {%empty%}
+            <tr><td colspan="5" class="text-center text-muted py-3">No transactions yet.</td></tr>
+            {%endfor%}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{%endblock%}

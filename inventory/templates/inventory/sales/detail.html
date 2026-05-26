@@ -1,0 +1,246 @@
+{%extends 'inventory/base.html'%}
+{%block title%}{{ sale }}{%endblock%}
+{%block page_title%}{{ sale }}{%endblock%}
+{%block content%}
+<div class="row g-4">
+
+  <!-- Items -->
+  <div class="col-md-8">
+    <div class="card mb-3">
+      <div class="card-header fw-bold"><i class="bi bi-cart3 me-2"></i>Items</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Discount</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%for item in sale.items.all%}
+            <tr>
+              <td>{{ item.product.name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ cfg.currency_symbol }}{{ item.unit_price }}</td>
+              <td>
+                {%if item.discount%}
+                {{ item.discount }}%
+                <span class="text-muted small">
+                  ({{ cfg.currency_symbol }}{%widthratio item.discount 100 item.unit_price%} off)
+                </span>
+                {%else%}—{%endif%}
+              </td>
+              <td class="fw-bold">{{ cfg.currency_symbol }}{{ item.subtotal }}</td>
+            </tr>
+            {%empty%}
+            <tr>
+              <td colspan="5" class="text-muted text-center py-3">No items yet.</td>
+            </tr>
+            {%endfor%}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-end fw-bold">Total</td>
+              <td class="fw-bold">{{ cfg.currency_symbol }}{{ sale.total }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add item form -->
+    <div class="card">
+      <div class="card-header fw-bold"><i class="bi bi-plus-circle me-2"></i>Add Item</div>
+      <div class="card-body">
+        <form method="post" id="addItemForm">
+          {%csrf_token%}
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Product</label>
+              <select name="product" class="form-select" id="addProduct" required onchange="fetchPrice(this.value)">
+                <option value="">— Select product —</option>
+                {%for p in item_form.product.field.queryset%}
+                <option value="{{ p.pk }}" data-price="{{ p.price }}" data-stock="{{ p.stock_quantity }}">
+                  {{ p.name }} ({{ p.stock_quantity }} in stock)
+                </option>
+                {%endfor%}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-semibold">Qty</label>
+              <input type="number" name="quantity" id="addQty" class="form-control" min="1" value="1" required
+                onchange="recalc()">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-semibold">Unit Price</label>
+              <div class="input-group">
+                <span class="input-group-text">{{ cfg.currency_symbol }}</span>
+                <input type="number" name="unit_price" id="addPrice" class="form-control" min="0.01" step="0.01"
+                  required onchange="recalc()">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Discount</label>
+              <div class="input-group">
+                <input type="number" id="addDiscInput" class="form-control" min="0" step="0.01" value="0"
+                  onchange="recalcDisc()">
+                <div style="display:flex;border:1px solid #dee2e6;overflow:hidden;border-radius:0 6px 6px 0;">
+                  <button type="button" id="discPctBtn" onclick="setAddDiscType('pct')" class="btn btn-primary"
+                    style="border-radius:0;padding:0 10px;font-weight:700;font-size:.82rem;border:none;">%</button>
+                  <button type="button" id="discAmtBtn" onclick="setAddDiscType('amt')"
+                    class="btn btn-outline-secondary"
+                    style="border-radius:0;padding:0 10px;font-weight:700;font-size:.82rem;border:none;border-left:1px solid #dee2e6;"
+                    id="discAmtLabel">$</button>
+                </div>
+              </div>
+              <input type="hidden" name="discount" id="addDiscPct" value="0">
+              <small class="text-muted" id="discHint"></small>
+            </div>
+            <div class="col-md-1">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-plus-lg"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mt-2 text-muted small" id="linePreview"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sale info -->
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header fw-bold"><i class="bi bi-info-circle me-2"></i>Sale Info</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr>
+            <td class="text-muted">Sale #</td>
+            <td class="fw-bold">{{ sale }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Customer</td>
+            <td>{{ sale.customer|default:"Walk-in" }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Store</td>
+            <td>{{ sale.store|default:"—" }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Status</td>
+            <td>
+              <span
+                class="badge {%if sale.status == 'COMPLETED'%}bg-success{%elif sale.status == 'CANCELLED'%}bg-danger{%else%}bg-warning text-dark{%endif%}">
+                {{ sale.get_status_display }}
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Date</td>
+            <td>{{ sale.sale_date }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Notes</td>
+            <td>{{ sale.notes|default:"—" }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted fw-bold">Total</td>
+            <td class="fw-bold fs-5">{{ cfg.currency_symbol }}{{ sale.total }}</td>
+          </tr>
+        </table>
+        <a href="{%url 'sale_list'%}" class="btn btn-outline-secondary btn-sm w-100 mt-3">
+          <i class="bi bi-arrow-left me-1"></i>Back to Sales
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const SYM = '{{ cfg.currency_symbol }}';
+  let addDiscType = 'pct';
+
+  // Set currency symbol on the amount button from JS to avoid template formatting issues
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('discAmtBtn');
+    if (btn) btn.textContent = SYM;
+  });
+
+  function fetchPrice(productId) {
+    if (!productId) return;
+    const opt = document.querySelector('#addProduct option[value="' + productId + '"]');
+    if (opt) {
+      document.getElementById('addPrice').value = parseFloat(opt.dataset.price).toFixed(2);
+      document.getElementById('addQty').max = opt.dataset.stock;
+      recalc();
+    }
+  }
+
+  function setAddDiscType(type) {
+    if (addDiscType === type) return;
+    const input = document.getElementById('addDiscInput');
+    const price = parseFloat(document.getElementById('addPrice').value) || 0;
+    const qty = parseInt(document.getElementById('addQty').value) || 1;
+    const lineTotal = price * qty;
+    const curPct = parseFloat(document.getElementById('addDiscPct').value) || 0;
+
+    if (type === 'amt') {
+      input.value = (lineTotal * curPct / 100).toFixed(2);
+      input.max = lineTotal;
+    } else {
+      const amt = parseFloat(input.value) || 0;
+      input.value = lineTotal > 0 ? ((amt / lineTotal) * 100).toFixed(2) : '0';
+      input.max = 100;
+    }
+    addDiscType = type;
+
+    // Update button styles
+    const pctBtn = document.getElementById('discPctBtn');
+    const amtBtn = document.getElementById('discAmtBtn');
+    if (type === 'pct') {
+      pctBtn.className = 'btn btn-primary';
+      amtBtn.className = 'btn btn-outline-secondary';
+    } else {
+      pctBtn.className = 'btn btn-outline-secondary';
+      amtBtn.className = 'btn btn-primary';
+    }
+    recalcDisc();
+  }
+
+  function recalcDisc() {
+    const price = parseFloat(document.getElementById('addPrice').value) || 0;
+    const qty = parseInt(document.getElementById('addQty').value) || 1;
+    const lineTotal = price * qty;
+    const val = parseFloat(document.getElementById('addDiscInput').value) || 0;
+    let pct, amt;
+
+    if (addDiscType === 'pct') {
+      pct = Math.min(Math.max(val, 0), 100);
+      amt = lineTotal * pct / 100;
+    } else {
+      amt = Math.min(Math.max(val, 0), lineTotal);
+      pct = lineTotal > 0 ? (amt / lineTotal) * 100 : 0;
+    }
+
+    document.getElementById('addDiscPct').value = pct.toFixed(4);
+    document.getElementById('discHint').textContent =
+      addDiscType === 'pct'
+        ? SYM + amt.toFixed(2) + ' off'
+        : pct.toFixed(1) + '% off';
+    recalc();
+  }
+
+  function recalc() {
+    const price = parseFloat(document.getElementById('addPrice').value) || 0;
+    const qty = parseInt(document.getElementById('addQty').value) || 1;
+    const pct = parseFloat(document.getElementById('addDiscPct').value) || 0;
+    const sub = price * qty * (1 - pct / 100);
+    document.getElementById('linePreview').textContent =
+      qty + ' × ' + SYM + price.toFixed(2) + ' − ' + pct.toFixed(1) + '% = ' + SYM + sub.toFixed(2);
+  }
+</script>
+{%endblock%}

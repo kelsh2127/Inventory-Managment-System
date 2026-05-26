@@ -1,0 +1,692 @@
+{%extends 'inventory/base.html'%}
+{%block title%}New Sale / POS{%endblock%}
+{%block page_title%}New Sale / POS{%endblock%}
+{%block content%}
+<style>
+  /* ── Layout ── */
+  .pos-wrap {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .pos-right {
+    position: sticky;
+    top: 76px;
+  }
+
+  /* ── Category tabs ── */
+  .cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .cat-tab {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 1.5px solid #e5e7eb;
+    background: #fff;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    color: #4b5563;
+    white-space: nowrap;
+  }
+
+  .cat-tab:hover {
+    border-color: #3a7bd5;
+    color: #3a7bd5;
+  }
+
+  .cat-tab.active {
+    background: #3a7bd5;
+    border-color: #3a7bd5;
+    color: #fff;
+  }
+
+  /* ── Product grid ── */
+  .prod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+
+  .prod-card {
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all .15s;
+    background: #fff;
+    text-align: center;
+    position: relative;
+  }
+
+  .prod-card:hover {
+    border-color: #3a7bd5;
+    box-shadow: 0 4px 14px rgba(58, 123, 213, .15);
+    transform: translateY(-2px);
+  }
+
+  .prod-card.out-of-stock {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .prod-card .pc-name {
+    font-size: .82rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .prod-card .pc-sku {
+    font-size: .7rem;
+    color: #9ca3af;
+    margin-bottom: 6px;
+  }
+
+  .prod-card .pc-price {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #3a7bd5;
+  }
+
+  .prod-card .pc-stock {
+    font-size: .7rem;
+    margin-top: 4px;
+  }
+
+  .prod-card .pc-stock.ok {
+    color: #16a34a;
+  }
+
+  .prod-card .pc-stock.low {
+    color: #f59e0b;
+  }
+
+  .prod-card .pc-stock.zero {
+    color: #ef4444;
+  }
+
+  .prod-card .pc-img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 0 auto 8px;
+    display: block;
+  }
+
+  .prod-card .pc-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    font-size: 1.4rem;
+    color: #9ca3af;
+  }
+
+  .prod-card .added-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #3a7bd5;
+    color: #fff;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: .65rem;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Items table ── */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .86rem;
+  }
+
+  .items-table th {
+    background: #f8f9fa;
+    padding: 8px 10px;
+    text-align: left;
+    font-size: .75rem;
+    color: #6b7280;
+    font-weight: 700;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  .items-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+  }
+
+  .items-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .items-table input[type=number] {
+    width: 68px;
+    padding: 4px 6px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: .82rem;
+    text-align: center;
+  }
+
+  .items-table input[type=number]:focus {
+    outline: none;
+    border-color: #3a7bd5;
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: .95rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  .remove-btn:hover {
+    background: #fef2f2;
+  }
+
+  /* ── Summary ── */
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: .88rem;
+  }
+
+  .sum-row.total {
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-top: 2px solid #e5e7eb;
+    padding-top: 10px;
+    margin-top: 4px;
+  }
+
+  .sum-row.disc {
+    color: #16a34a;
+  }
+
+  /* ── Empty ── */
+  .empty-items {
+    text-align: center;
+    padding: 36px 20px;
+    color: #9ca3af;
+  }
+
+  .empty-items i {
+    font-size: 2.2rem;
+    display: block;
+    margin-bottom: 8px;
+    opacity: .35;
+  }
+
+  /* Dark mode */
+  body.dark-mode .cat-tab {
+    background: #161b22;
+    border-color: #30363d;
+    color: #8b949e;
+  }
+
+  body.dark-mode .cat-tab:hover {
+    border-color: #3a7bd5;
+    color: #79c0ff;
+  }
+
+  body.dark-mode .cat-tab.active {
+    background: #3a7bd5;
+    border-color: #3a7bd5;
+    color: #fff;
+  }
+
+  body.dark-mode .prod-card {
+    background: #161b22;
+    border-color: #30363d;
+  }
+
+  body.dark-mode .prod-card:hover {
+    border-color: #3a7bd5;
+  }
+
+  body.dark-mode .prod-card .pc-name {
+    color: #e6edf3;
+  }
+
+  body.dark-mode .prod-card .pc-icon {
+    background: #1c2128;
+    color: #6e7681;
+  }
+
+  body.dark-mode .items-table th {
+    background: #1c2128;
+    color: #8b949e;
+    border-color: #30363d;
+  }
+
+  body.dark-mode .items-table td {
+    border-color: #21262d;
+  }
+
+  body.dark-mode .items-table input[type=number] {
+    background: #0d1117;
+    border-color: #30363d;
+    color: #c9d1d9;
+  }
+
+  body.dark-mode .sum-row.total {
+    border-color: #30363d;
+    color: #e6edf3;
+  }
+
+  @media(max-width:960px) {
+    .pos-wrap {
+      grid-template-columns: 1fr;
+    }
+
+    .pos-right {
+      position: static;
+    }
+  }
+</style>
+
+<form method="post" id="posForm">
+  {%csrf_token%}
+  <input type="hidden" name="items_json" id="items_json">
+
+  <div class="pos-wrap">
+
+    <!-- ══ LEFT ══ -->
+    <div>
+
+      <!-- Sale header -->
+      <div class="card mb-3">
+        <div class="card-header fw-bold"><i class="bi bi-receipt me-2"></i>Sale Details</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Customer</label>
+              <select name="customer" class="form-select">
+                <option value="">— Walk-in Customer —</option>
+                {%for c in customers%}<option value="{{ c.pk }}">{{ c.name }}</option>{%endfor%}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Store</label>
+              <select name="store" class="form-select">
+                <option value="">— Select Store —</option>
+                {%for s in stores%}<option value="{{ s.pk }}">{{ s.name }}</option>{%endfor%}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Sale Date</label>
+              <input type="date" name="sale_date" class="form-control" value="{%now 'Y-m-d'%}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Status</label>
+              <select name="status" class="form-select">
+                <option value="COMPLETED" selected>Completed</option>
+                <option value="PENDING">Pending (Credit)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Notes</label>
+              <input type="text" name="notes" class="form-control" placeholder="Optional note">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product menu -->
+      <div class="card mb-3">
+        <div class="card-header fw-bold"><i class="bi bi-grid me-2"></i>Select Products</div>
+        <div class="card-body">
+
+          <!-- Category tabs -->
+          <div class="cat-tabs" id="catTabs">
+            <button type="button" class="cat-tab active" onclick="showCat('all', this)">
+              <i class="bi bi-grid-3x3-gap me-1"></i>All
+            </button>
+            {%for cat in categories%}
+            <button type="button" class="cat-tab" onclick="showCat('{{ cat.pk }}', this)">
+              {{ cat.name }}
+            </button>
+            {%endfor%}
+            {%if uncategorised%}
+            <button type="button" class="cat-tab" onclick="showCat('none', this)">
+              <i class="bi bi-question-circle me-1"></i>Other
+            </button>
+            {%endif%}
+          </div>
+
+          <!-- Product cards -->
+          <div class="prod-grid" id="prodGrid">
+            {%for cat in categories%}
+            {%for p in cat.products.all%}
+            {%if p.stock_quantity > 0%}
+            <div class="prod-card" data-cat="{{ cat.pk }}" data-id="{{ p.pk }}"
+              onclick="addProduct({{ p.pk }},'{{ p.name|escapejs }}',{{ p.price }},{{ p.stock_quantity }},'{{ p.sku|escapejs }}')">
+              <div class="added-badge" id="badge_{{ p.pk }}">0</div>
+              {%if p.image%}
+              <img src="{{ p.image.url }}" class="pc-img" alt="{{ p.name }}">
+              {%else%}
+              <div class="pc-icon"><i class="bi bi-box-seam"></i></div>
+              {%endif%}
+              <div class="pc-name">{{ p.name|truncatechars:22 }}</div>
+              <div class="pc-sku">{{ p.sku }}</div>
+              <div class="pc-price">{{ cfg.currency_symbol }}{{ p.price }}</div>
+              <div
+                class="pc-stock {%if p.stock_quantity == 0%}zero{%elif p.stock_quantity <= p.low_stock_threshold%}low{%else%}ok{%endif%}">
+                {%if p.stock_quantity == 0%}Out of stock
+                {%elif p.stock_quantity <= p.low_stock_threshold%}<i class="bi bi-exclamation-triangle"></i> {{ p.stock_quantity }} left
+                  {%else%}<i class="bi bi-check-circle"></i> {{ p.stock_quantity }} in stock{%endif%}
+              </div>
+            </div>
+            {%endif%}
+            {%endfor%}
+            {%endfor%}
+            {%for p in uncategorised%}
+            <div class="prod-card" data-cat="none" data-id="{{ p.pk }}"
+              onclick="addProduct({{ p.pk }},'{{ p.name|escapejs }}',{{ p.price }},{{ p.stock_quantity }},'{{ p.sku|escapejs }}')">
+              <div class="added-badge" id="badge_{{ p.pk }}">0</div>
+              {%if p.image%}
+              <img src="{{ p.image.url }}" class="pc-img" alt="{{ p.name }}">
+              {%else%}
+              <div class="pc-icon"><i class="bi bi-box-seam"></i></div>
+              {%endif%}
+              <div class="pc-name">{{ p.name|truncatechars:22 }}</div>
+              <div class="pc-sku">{{ p.sku }}</div>
+              <div class="pc-price">{{ cfg.currency_symbol }}{{ p.price }}</div>
+              <div class="pc-stock {%if p.stock_quantity <= p.low_stock_threshold%}low{%else%}ok{%endif%}">
+                <i class="bi bi-check-circle"></i> {{ p.stock_quantity }} in stock
+              </div>
+            </div>
+            {%endfor%}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Items table -->
+      <div class="card">
+        <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-cart3 me-2"></i>Sale Items</span>
+          <span class="badge bg-primary" id="itemCount">0 items</span>
+        </div>
+        <div class="card-body p-0">
+          <div id="emptyState" class="empty-items">
+            <i class="bi bi-cart-x"></i>No products added yet. Click a product above to add it.
+          </div>
+          <div id="itemsTableWrap" style="display:none;overflow-x:auto;">
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Product</th>
+                  <th>Unit Price ({{ cfg.currency_symbol }})</th>
+                  <th>Qty</th>
+                  <th>Discount (% / {{ cfg.currency_symbol }})</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="itemsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end left -->
+
+    <!-- ══ RIGHT: Summary + submit ══ -->
+    <div class="pos-right">
+      <div class="card">
+        <div class="card-header fw-bold"><i class="bi bi-calculator me-2"></i>Order Summary</div>
+        <div class="card-body">
+          <div class="sum-row"><span class="text-muted">Subtotal</span><span id="sumSubtotal">0.00</span></div>
+          <div class="sum-row disc"><span><i class="bi bi-tag me-1"></i>Discount</span><span
+              id="sumDiscount">-0.00</span></div>
+          <div class="sum-row total"><span>Total</span><span id="sumTotal">0.00</span></div>
+          <div class="sum-row mt-1"><span class="text-muted small">Total items</span><span class="small"
+              id="sumItems">0</span></div>
+        </div>
+        <div class="card-footer d-grid gap-2">
+          <button type="submit" class="btn btn-success btn-lg" id="submitBtn" disabled>
+            <i class="bi bi-check-circle me-2"></i>Complete Sale
+          </button>
+          <a href="{%url 'sale_list'%}" class="btn btn-outline-secondary">
+            <i class="bi bi-x me-1"></i>Cancel
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</form>
+
+<script>
+  const SYM = '{{ cfg.currency_symbol }}';
+  let items = [];
+
+  // ── Category filter ───────────────────────────────────────────────────────────
+  function showCat(catId, btn) {
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.prod-card').forEach(card => {
+      if (catId === 'all') {
+        card.style.display = '';
+      } else {
+        card.style.display = (card.dataset.cat === catId) ? '' : 'none';
+      }
+    });
+  }
+
+  // ── Add product ───────────────────────────────────────────────────────────────
+  function addProduct(id, name, price, stock, sku) {
+    if (stock <= 0) return;
+    const existing = items.find(i => i.product_id === id);
+    if (existing) {
+      if (existing.quantity >= stock) {
+        alert('Max available stock for "' + name + '" is ' + stock + '.'); return;
+      }
+      existing.quantity++;
+    } else {
+      // discType: 'pct' = percentage, 'amt' = currency amount
+      items.push({ product_id: id, name, sku, unit_price: parseFloat(price), quantity: 1, discount: 0, discType: 'pct', stock });
+    }
+    renderItems();
+    updateBadges();
+  }
+
+  // ── Set discount type explicitly ─────────────────────────────────────────────
+  function setDiscType(idx, type) {
+    const item = items[idx];
+    const lineTotal = item.unit_price * item.quantity;
+    if (item.discType === type) return; // already this type, no-op
+    if (type === 'amt') {
+      // pct → amt: convert stored % to amount display
+      item.discDisplay = parseFloat((lineTotal * item.discount / 100).toFixed(2));
+    } else {
+      // amt → pct: convert stored amount to % display
+      item.discDisplay = lineTotal > 0
+        ? parseFloat(((item.discDisplay / lineTotal) * 100).toFixed(2))
+        : 0;
+      item.discount = item.discDisplay;
+    }
+    item.discType = type;
+    renderItems();
+    updateBadges();
+  }
+
+  // ── Update discount from input ────────────────────────────────────────────────
+  function updateDiscount(idx, rawVal) {
+    const item = items[idx];
+    const val = parseFloat(rawVal) || 0;
+    const lineTotal = item.unit_price * item.quantity;
+    if (item.discType === 'pct') {
+      item.discount = Math.min(Math.max(val, 0), 100);
+      item.discDisplay = item.discount;
+    } else {
+      // amount — cap at line total
+      const capped = Math.min(Math.max(val, 0), lineTotal);
+      item.discDisplay = capped;
+      item.discount = lineTotal > 0 ? parseFloat(((capped / lineTotal) * 100).toFixed(4)) : 0;
+    }
+    renderItems();
+    updateBadges();
+  }
+
+  // ── Render items table ────────────────────────────────────────────────────────
+  function renderItems() {
+    const tbody = document.getElementById('itemsBody');
+    const empty = document.getElementById('emptyState');
+    const wrap = document.getElementById('itemsTableWrap');
+    const count = document.getElementById('itemCount');
+    const submit = document.getElementById('submitBtn');
+
+    if (!items.length) {
+      empty.style.display = 'block'; wrap.style.display = 'none';
+      count.textContent = '0 items'; submit.disabled = true;
+      updateSummary(); return;
+    }
+    empty.style.display = 'none'; wrap.style.display = 'block';
+    count.textContent = items.length + (items.length === 1 ? ' item' : ' items');
+    submit.disabled = false;
+
+    tbody.innerHTML = items.map((item, idx) => {
+      const lineTotal = item.unit_price * item.quantity;
+      const discAmt = lineTotal * item.discount / 100;
+      const sub = lineTotal - discAmt;
+      const isPct = item.discType !== 'amt';
+      const dispVal = isPct ? item.discount.toFixed(2) : discAmt.toFixed(2);
+      const hintText = isPct
+        ? (SYM + discAmt.toFixed(2) + ' off')
+        : (item.discount.toFixed(1) + '% off');
+
+      return `<tr>
+      <td class="text-muted">${idx + 1}</td>
+      <td>
+        <div class="fw-semibold" style="font-size:.85rem;">${esc(item.name)}</div>
+        <div class="text-muted" style="font-size:.72rem;">SKU: ${esc(item.sku)}</div>
+      </td>
+      <td><input type="number" min="0.01" step="0.01" value="${item.unit_price.toFixed(2)}"
+           onchange="updateField(${idx},'unit_price',parseFloat(this.value)||0)"></td>
+      <td><input type="number" min="1" max="${item.stock}" step="1" value="${item.quantity}"
+           onchange="updateField(${idx},'quantity',Math.min(parseInt(this.value)||1,${item.stock}));this.value=items[${idx}].quantity"></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <input type="number" min="0" step="0.01"
+                 value="${dispVal}"
+                 onchange="updateDiscount(${idx},this.value)"
+                 style="width:72px;">
+          <div style="display:flex;border:1.5px solid #d1d5db;border-radius:7px;overflow:hidden;font-size:.75rem;font-weight:700;">
+            <button type="button"
+                    onclick="setDiscType(${idx},'pct')"
+                    style="padding:3px 8px;border:none;cursor:pointer;
+                           background:${isPct ? '#3a7bd5' : '#f9fafb'};
+                           color:${isPct ? '#fff' : '#6b7280'};">%</button>
+            <button type="button"
+                    onclick="setDiscType(${idx},'amt')"
+                    style="padding:3px 8px;border:none;border-left:1.5px solid #d1d5db;cursor:pointer;
+                           background:${!isPct ? '#3a7bd5' : '#f9fafb'};
+                           color:${!isPct ? '#fff' : '#6b7280'};">${SYM}</button>
+          </div>
+        </div>
+        <div style="font-size:.7rem;color:#9ca3af;margin-top:2px;">${hintText}</div>
+      </td>
+      <td class="fw-bold">${SYM}${sub.toFixed(2)}</td>
+      <td><button type="button" class="remove-btn" onclick="removeItem(${idx})" title="Remove">
+        <i class="bi bi-trash"></i></button></td>
+    </tr>`;
+    }).join('');
+
+    updateSummary();
+    syncJSON();
+  }
+
+  function updateField(idx, field, val) {
+    items[idx][field] = val;
+    // Recalculate discDisplay when price or qty changes
+    if (field === 'unit_price' || field === 'quantity') {
+      const item = items[idx];
+      const lineTotal = item.unit_price * item.quantity;
+      if (item.discType === 'amt') {
+        item.discDisplay = Math.min(item.discDisplay || 0, lineTotal);
+        item.discount = lineTotal > 0 ? parseFloat(((item.discDisplay / lineTotal) * 100).toFixed(4)) : 0;
+      }
+    }
+    renderItems();
+    updateBadges();
+  }
+  function removeItem(idx) { items.splice(idx, 1); renderItems(); updateBadges(); }
+
+  // ── Badges on product cards ───────────────────────────────────────────────────
+  function updateBadges() {
+    document.querySelectorAll('.prod-card').forEach(card => {
+      const id = parseInt(card.dataset.id);
+      const badge = document.getElementById('badge_' + id);
+      const item = items.find(i => i.product_id === id);
+      if (badge) {
+        if (item && item.quantity > 0) {
+          badge.textContent = item.quantity;
+          badge.style.display = 'flex';
+          card.style.borderColor = '#3a7bd5';
+        } else {
+          badge.style.display = 'none';
+          card.style.borderColor = '';
+        }
+      }
+    });
+  }
+
+  // ── Summary ───────────────────────────────────────────────────────────────────
+  function updateSummary() {
+    let gross = 0, net = 0;
+    items.forEach(i => {
+      gross += i.unit_price * i.quantity;
+      net += i.unit_price * i.quantity * (1 - i.discount / 100);
+    });
+    document.getElementById('sumSubtotal').textContent = SYM + gross.toFixed(2);
+    document.getElementById('sumDiscount').textContent = '-' + SYM + (gross - net).toFixed(2);
+    document.getElementById('sumTotal').textContent = SYM + net.toFixed(2);
+    document.getElementById('sumItems').textContent = items.reduce((a, i) => a + i.quantity, 0);
+  }
+
+  // ── Sync JSON ─────────────────────────────────────────────────────────────────
+  function syncJSON() {
+    document.getElementById('items_json').value = JSON.stringify(
+      items.map(i => ({ product_id: i.product_id, quantity: i.quantity, unit_price: i.unit_price, discount: i.discount }))
+    );
+  }
+
+  // ── Submit guard ──────────────────────────────────────────────────────────────
+  document.getElementById('posForm').addEventListener('submit', function (e) {
+    if (!items.length) { e.preventDefault(); alert('Please add at least one product.'); return; }
+    syncJSON();
+  });
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+</script>
+{%endblock%}

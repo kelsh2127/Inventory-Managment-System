@@ -1,0 +1,80 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Stock Movement Report{%endblock%}
+{%block page_title%}Stock Movement Report{%endblock%}
+{%block content%}
+
+<div class="d-flex align-items-center gap-3 mb-3">
+  <span class="text-muted small">Show last:</span>
+  <form method="get" class="d-flex gap-2">
+    <select name="days" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+      <option value="7" {%if days == 7%}selected{%endif%}>7 days</option>
+      <option value="14" {%if days == 14%}selected{%endif%}>14 days</option>
+      <option value="30" {%if days == 30%}selected{%endif%}>30 days</option>
+      <option value="60" {%if days == 60%}selected{%endif%}>60 days</option>
+      <option value="90" {%if days == 90%}selected{%endif%}>90 days</option>
+    </select>
+  </form>
+  <div class="ms-auto d-flex gap-2">
+    <a href="{%url 'export_stock_movement_report' 'excel'%}?days={{ days }}" class="btn btn-sm btn-outline-success">
+      <i class="bi bi-file-earmark-excel me-1"></i>Excel
+    </a>
+    <a href="{%url 'export_stock_movement_report' 'pdf'%}?days={{ days }}" class="btn btn-sm btn-outline-danger">
+      <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+    </a>
+  </div>
+</div>
+
+<!-- Summary by type -->
+{%if summary%}
+<div class="row g-2 mb-4">
+  {%for type, qty in summary.items%}
+  <div class="col-auto">
+    <div class="card px-3 py-2 text-center">
+      <div class="small text-muted">{{ type }}</div>
+      <div class="fw-bold">{{ qty }} units</div>
+    </div>
+  </div>
+  {%endfor%}
+</div>
+{%endif%}
+
+<div class="card">
+  <div class="card-header bg-white fw-semibold">
+    Transactions — Last {{ days }} Days
+    <span class="text-muted small ms-2">({{ transactions.count }} records)</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Type</th>
+          <th>Qty Change</th>
+          <th>Notes</th>
+          <th>By</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for t in transactions%}
+        <tr>
+          <td><a href="{%url 'product_detail' t.product.pk%}" class="text-decoration-none">{{ t.product.name }}</a>
+          </td>
+          <td>{%include 'inventory/partials/txn_badge.html' with t=t%}</td>
+          <td class="{%if t.quantity >= 0%}text-success{%else%}text-danger{%endif%} fw-bold">
+            {{ t.quantity|stringformat:"+d" }}
+          </td>
+          <td class="text-muted small">{{ t.notes|default:'—' }}</td>
+          <td class="small">{{ t.created_by.username|default:'—' }}</td>
+          <td class="text-muted small">{{ t.created_at|date:"M d, Y H:i" }}</td>
+        </tr>
+        {%empty%}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">No transactions in this period.</td>
+        </tr>
+        {%endfor%}
+      </tbody>
+    </table>
+  </div>
+</div>
+{%endblock%}

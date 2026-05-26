@@ -1,0 +1,87 @@
+{%extends 'inventory/base.html'%}
+{%load crispy_forms_tags%}
+{%block title%}{{ voucher }}{%endblock%}
+{%block page_title%}{{ voucher }}{%endblock%}
+{%block content%}
+<div class="row">
+  <div class="col-md-8">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Entries</strong>
+        {%if not voucher.is_balanced%}
+          <span class="badge bg-danger">Unbalanced — Dr: {{ voucher.total_debit }} | Cr: {{ voucher.total_credit }}</span>
+        {%else%}
+          <span class="badge bg-success">Balanced — {{ voucher.total_debit }}</span>
+        {%endif%}
+      </div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Account</th><th>Debit</th><th>Credit</th><th>Narration</th><th></th></tr></thead>
+          <tbody>
+          {%for entry in voucher.entries.all%}
+          <tr>
+            <td>{{ entry.account }}</td>
+            <td>{{ entry.debit }}</td>
+            <td>{{ entry.credit }}</td>
+            <td>{{ entry.narration }}</td>
+            <td>
+              {%if voucher.status == 'DRAFT'%}
+              <a href="{%url 'voucher_entry_delete' entry.pk%}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+              {%endif%}
+            </td>
+          </tr>
+          {%empty%}<tr><td colspan="5" class="text-muted text-center">No entries yet.</td></tr>
+          {%endfor%}
+          </tbody>
+          <tfoot>
+            <tr class="table-light fw-bold">
+              <td>Total</td>
+              <td>{{ voucher.total_debit }}</td>
+              <td>{{ voucher.total_credit }}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    {%if voucher.status == 'DRAFT'%}
+    <div class="card">
+      <div class="card-header">Add Entry</div>
+      <div class="card-body">
+        <form method="post">{%csrf_token%}
+          {{ entry_form|crispy }}
+          <button class="btn btn-primary btn-sm">Add Entry</button>
+        </form>
+      </div>
+    </div>
+    {%endif%}
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <p><strong>Type:</strong> {{ voucher.get_voucher_type_display }}</p>
+        <p><strong>Number:</strong> {{ voucher.voucher_number }}</p>
+        <p><strong>Date:</strong> {{ voucher.date }}</p>
+        <p><strong>Status:</strong>
+          {%if voucher.status == 'APPROVED'%}<span class="badge bg-success">Approved</span>
+          {%elif voucher.status == 'PENDING'%}<span class="badge bg-warning text-dark">Pending Approval</span>
+          {%elif voucher.status == 'REJECTED'%}<span class="badge bg-danger">Rejected</span>
+          {%else%}<span class="badge bg-secondary">Draft</span>{%endif%}
+        </p>
+        {%if voucher.approved_by%}<p><strong>Approved by:</strong> {{ voucher.approved_by }}</p>{%endif%}
+        <p><strong>Description:</strong> {{ voucher.description|default:"—" }}</p>
+        <hr>
+        {%if voucher.status == 'DRAFT'%}
+        <form method="post" action="{%url 'voucher_submit' voucher.pk%}">{%csrf_token%}
+          <button class="btn btn-warning btn-sm w-100 mb-2"><i class="bi bi-send"></i> Submit for Approval</button>
+        </form>
+        {%endif%}
+        <a href="{%url 'voucher_delete' voucher.pk%}" class="btn btn-outline-danger btn-sm w-100 mb-2">Delete</a>
+        <a href="javascript:history.back()" class="btn btn-secondary btn-sm w-100">Back</a>
+      </div>
+    </div>
+  </div>
+</div>
+{%endblock%}

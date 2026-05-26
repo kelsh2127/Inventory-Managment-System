@@ -1,0 +1,42 @@
+{%extends 'inventory/base.html'%}
+{%load crispy_forms_tags%}
+{%block title%}{{ ret }}{%endblock%}
+{%block page_title%}{{ ret }}{%endblock%}
+{%block content%}
+<div class="row">
+  <div class="col-md-8">
+    <div class="card mb-3">
+      <div class="card-header">Items</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Product</th><th>Qty</th><th>Reason</th></tr></thead>
+          <tbody>
+          {%for item in ret.items.all%}
+          <tr><td>{{ item.product.name }}</td><td>{{ item.quantity }}</td><td>{{ item.reason|default:"-" }}</td></tr>
+          {%empty%}<tr><td colspan="3" class="text-muted text-center">No items yet.</td></tr>
+          {%endfor%}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Add Item</div>
+      <div class="card-body">
+        <form method="post">{%csrf_token%}{{ item_form|crispy }}<button class="btn btn-primary btn-sm">Add</button></form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <p><strong>Type:</strong> {{ ret.get_return_type_display }}</p>
+        <p><strong>Customer:</strong> {{ ret.customer|default:"-" }}</p>
+        <p><strong>Supplier:</strong> {{ ret.supplier|default:"-" }}</p>
+        <p><strong>Date:</strong> {{ ret.return_date }}</p>
+        <p><strong>Notes:</strong> {{ ret.notes|default:"-" }}</p>
+        <a href="{%url 'return_list'%}" class="btn btn-secondary btn-sm w-100">Back</a>
+      </div>
+    </div>
+  </div>
+</div>
+{%endblock%}

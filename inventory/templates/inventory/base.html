@@ -1,0 +1,1548 @@
+﻿<!DOCTYPE html>
+<html lang="{{ app_language|default:'en' }}" {%if is_rtl%}dir="rtl" {%endif%}>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{%block title%}{{ cfg.app_title|default:"Inventory System" }}{%endblock%}</title>
+  {%load static%}
+  <link href="{%static 'css/bootstrap.min.css'%}" rel="stylesheet"
+    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'">
+  <link href="{%static 'css/bootstrap-icons.css'%}" rel="stylesheet"
+    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css'">
+  {%if cfg.favicon%}
+  <link rel="icon" type="image/x-icon" href="{{ cfg.favicon.url }}?v={{ cfg.pk }}">
+  <link rel="shortcut icon" href="{{ cfg.favicon.url }}?v={{ cfg.pk }}">
+  {%endif%}
+
+  {%if is_rtl%}
+  <!-- Arabic font: Cairo (supports Arabic script, clean UI weight) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    html[dir="rtl"] body,
+    html[dir="rtl"] * {
+      font-family: 'Cairo', sans-serif !important;
+    }
+
+    html[dir="rtl"] .sb-brand span,
+    html[dir="rtl"] .pg-title {
+      font-family: 'Cairo', sans-serif !important;
+    }
+  </style>
+  {%elif is_amharic%}
+  <!-- Amharic font: Noto Sans Ethiopic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    body,
+    * {
+      font-family: 'Noto Sans Ethiopic', sans-serif !important;
+    }
+  </style>
+  {%endif%}
+  <style>
+    :root {
+      --sw: 240px;
+      --sw-mini: 56px;
+      --sbg: #ffffff;
+      --shov: #f1f3f5;
+      --sact: #3a7bd5;
+      --tr: .25s;
+    }
+
+    body {
+      background: #ffffff;
+      font-size: .9rem;
+    }
+
+    #sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sw);
+      height: 100vh;
+      background: var(--sbg);
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 1000;
+      transition: width var(--tr) ease;
+      border-right: 1px solid #e9ecef;
+    }
+
+    #sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #sidebar::-webkit-scrollbar-thumb {
+      background: #dee2e6;
+      border-radius: 4px;
+    }
+
+    body.sb-mini #sidebar {
+      width: var(--sw-mini);
+    }
+
+    body.sb-mini #main-wrap {
+      margin-left: var(--sw-mini);
+    }
+
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      color: #1a2b4a;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .sb-brand i {
+      font-size: 1.3rem;
+      color: #3a7bd5;
+      flex-shrink: 0;
+    }
+
+    .sb-brand .sb-txt {
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .sb-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 8px 14px;
+      border-bottom: 1px solid #e9ecef;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sb-toggle .tog-btn {
+      color: #6c757d;
+      font-size: 1rem;
+      transition: color .15s, background .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+    }
+
+    .sb-toggle .tog-btn:hover {
+      color: #1a2b4a;
+      background: #f1f3f5;
+    }
+
+    body.sb-mini .sb-toggle {
+      justify-content: center;
+    }
+
+    body.sb-mini .sb-brand {
+      padding: 14px;
+      justify-content: center;
+    }
+
+    body.sb-mini .sb-brand .sb-txt {
+      display: none;
+    }
+
+    /* ── Sidebar nav items — click to toggle submenu ── */
+    .sb-item {
+      position: relative;
+    }
+
+    .sb-parent {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 18px;
+      color: #4a5568;
+      cursor: pointer;
+      border-radius: 6px;
+      margin: 1px 8px;
+      transition: background .15s;
+      user-select: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .sb-parent:hover {
+      background: var(--shov);
+      color: #1a2b4a;
+    }
+
+    .sb-parent.active-parent,
+    .sb-parent.open {
+      background: var(--shov);
+      color: #1a2b4a;
+    }
+
+    .sb-parent .sb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sb-parent .sb-left i {
+      font-size: 1rem;
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sb-parent .sb-lbl {
+      transition: opacity var(--tr), max-width var(--tr);
+      white-space: nowrap;
+      overflow: hidden;
+      max-width: 200px;
+    }
+
+    .sb-parent .arr {
+      font-size: .7rem;
+      transition: transform .2s, opacity var(--tr);
+      flex-shrink: 0;
+    }
+
+    .sb-parent.open .arr {
+      transform: rotate(90deg);
+    }
+
+    body.sb-mini .sb-parent {
+      padding: 9px;
+      justify-content: center;
+      margin: 1px 4px;
+    }
+
+    body.sb-mini .sb-parent .sb-lbl {
+      opacity: 0;
+      max-width: 0;
+    }
+
+    body.sb-mini .sb-parent .arr {
+      opacity: 0;
+      max-width: 0;
+    }
+
+    /* Submenu — expanded mode: slide down inline */
+    .sb-sub {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease;
+    }
+
+    .sb-sub.show {
+      max-height: 800px;
+    }
+
+    /* Submenu — mini mode: flyout to the right */
+    body.sb-mini .sb-sub {
+      position: absolute;
+      left: calc(100% - 4px);
+      top: 0;
+      min-width: 200px;
+      background: #ffffff;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      box-shadow: 4px 4px 20px rgba(0, 0, 0, .1);
+      z-index: 2000;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .25s ease;
+    }
+
+    body.sb-mini .sb-sub.show {
+      max-height: 600px;
+    }
+
+    .sb-sub li a {
+      display: block;
+      padding: 7px 18px 7px 46px;
+      color: #6c757d;
+      font-size: .82rem;
+      text-decoration: none;
+      border-radius: 4px;
+      margin: 1px 8px;
+      transition: background .15s, color .15s;
+      white-space: nowrap;
+    }
+
+    body.sb-mini .sb-sub li a {
+      padding: 8px 16px;
+      margin: 1px 4px;
+    }
+
+    .sb-sub li a:hover {
+      background: var(--shov);
+      color: #1a2b4a;
+    }
+
+    .sb-sub li a.active {
+      background: var(--sact);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Flyout title in mini mode */
+    .sb-sub .sb-fly-title {
+      display: none;
+      padding: 6px 16px 4px;
+      font-size: .7rem;
+      color: #adb5bd;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-weight: 700;
+    }
+
+    body.sb-mini .sb-sub .sb-fly-title {
+      display: block;
+    }
+
+    .sb-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      color: #4a5568;
+      border-radius: 6px;
+      margin: 1px 8px;
+      transition: background .15s;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .sb-link i {
+      font-size: 1rem;
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sb-link .sb-lbl {
+      transition: opacity var(--tr), max-width var(--tr);
+      white-space: nowrap;
+      overflow: hidden;
+      max-width: 200px;
+    }
+
+    .sb-link:hover {
+      background: var(--shov);
+      color: #1a2b4a;
+    }
+
+    .sb-link.active {
+      background: var(--sact);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    body.sb-mini .sb-link {
+      padding: 9px;
+      justify-content: center;
+      margin: 1px 4px;
+    }
+
+    body.sb-mini .sb-link .sb-lbl {
+      opacity: 0;
+      max-width: 0;
+    }
+
+    #main-wrap {
+      margin-left: var(--sw);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left var(--tr) ease;
+    }
+
+    #topbar {
+      position: fixed;
+      top: 0;
+      left: var(--sw);
+      right: 0;
+      z-index: 899;
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e6ea;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+      transition: left var(--tr) ease;
+    }
+
+    body.sb-mini #topbar {
+      left: var(--sw-mini);
+    }
+
+    .pg-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: #1a2b4a;
+    }
+
+    .tb-icon {
+      position: relative;
+      color: #4a5568;
+      font-size: 1.2rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .tb-dot {
+      position: absolute;
+      top: -2px;
+      right: -4px;
+      width: 8px;
+      height: 8px;
+      background: #e74c3c;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+    }
+
+    #page-content {
+      padding: 24px;
+      flex: 1;
+      margin-top: 56px;
+    }
+
+    .card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
+    }
+
+    .stat-card {
+      border-radius: 10px;
+      color: #fff;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      min-height: 100px;
+    }
+
+    .stat-card .s-icon {
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      font-size: 3rem;
+      opacity: .22;
+    }
+
+    .stat-card .s-label {
+      font-size: .72rem;
+      opacity: .85;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .s-val {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .stat-card .s-sub {
+      font-size: .7rem;
+      opacity: .8;
+      margin-top: 4px;
+    }
+
+    .bg-green {
+      background: linear-gradient(135deg, #27ae60, #2ecc71);
+    }
+
+    .bg-purple {
+      background: linear-gradient(135deg, #8e44ad, #9b59b6);
+    }
+
+    .bg-blue {
+      background: linear-gradient(135deg, #2980b9, #3498db);
+    }
+
+    .bg-teal {
+      background: linear-gradient(135deg, #16a085, #1abc9c);
+    }
+
+    .bg-orange {
+      background: linear-gradient(135deg, #e67e22, #f39c12);
+    }
+
+    .bg-red {
+      background: linear-gradient(135deg, #c0392b, #e74c3c);
+    }
+
+    .bg-indigo {
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+    }
+
+    .bg-lime {
+      background: linear-gradient(135deg, #7dba00, #a3d900);
+    }
+
+    .table th {
+      background: #f8f9fa;
+      font-size: .8rem;
+    }
+
+    .table td {
+      font-size: .85rem;
+      vertical-align: middle;
+    }
+
+    /* ── Light mode form inputs ── */
+    input[type=text],
+    input[type=email],
+    input[type=number],
+    input[type=password],
+    input[type=date],
+    input[type=url],
+    input[type=tel],
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      padding: .5rem .8rem;
+      font-size: .875rem;
+      color: #212529;
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--sact);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--sact) 20%, transparent);
+    }
+
+    input[type=color] {
+      padding: .25rem;
+      height: 40px;
+      border-radius: 8px;
+    }
+
+    input[type=checkbox],
+    input[type=radio] {
+      width: auto;
+      display: inline-block;
+    }
+
+    select {
+      appearance: auto;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    label.form-label {
+      font-size: .82rem;
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: .35rem;
+    }
+
+    .form-text,
+    .text-muted {
+      font-size: .78rem;
+    }
+
+    /* card form styling */
+    .card {
+      border: 1px solid #e9ecef;
+    }
+
+    .card-header {
+      background: #f8f9fa;
+      border-bottom: 1px solid #e9ecef;
+      font-size: .9rem;
+      padding: .75rem 1.25rem;
+    }
+
+    /* ── Dark mode ── */
+    body.dark-mode {
+      background: #0d1117;
+      color: #c9d1d9;
+    }
+
+    /* sidebar dark mode */
+    body.dark-mode #sidebar {
+      background: #0d1117;
+      border-color: #30363d;
+    }
+
+    body.dark-mode .sb-brand {
+      color: #e6edf3;
+      border-color: #30363d;
+    }
+
+    body.dark-mode .sb-toggle {
+      border-color: #30363d;
+    }
+
+    body.dark-mode .sb-toggle .tog-btn {
+      color: #8b949e;
+    }
+
+    body.dark-mode .sb-toggle .tog-btn:hover {
+      color: #e6edf3;
+      background: #1c2128;
+    }
+
+    body.dark-mode .sb-parent {
+      color: #8b949e;
+    }
+
+    body.dark-mode .sb-parent:hover,
+    body.dark-mode .sb-parent.active-parent,
+    body.dark-mode .sb-parent.open {
+      background: #1c2128;
+      color: #e6edf3;
+    }
+
+    body.dark-mode .sb-link {
+      color: #8b949e;
+    }
+
+    body.dark-mode .sb-link:hover {
+      background: #1c2128;
+      color: #e6edf3;
+    }
+
+    body.dark-mode .sb-link.active {
+      background: var(--sact);
+      color: #fff;
+    }
+
+    body.dark-mode .sb-sub li a {
+      color: #6e7681;
+    }
+
+    body.dark-mode .sb-sub li a:hover {
+      background: #1c2128;
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .sb-sub li a.active {
+      background: var(--sact);
+      color: #fff;
+    }
+
+    body.dark-mode #sidebar::-webkit-scrollbar-thumb {
+      background: #30363d;
+    }
+
+    /* topbar */
+    body.dark-mode #topbar {
+      background: #0d1117;
+      border-color: #30363d;
+    }
+
+    body.dark-mode .pg-title {
+      color: #e6edf3;
+    }
+
+    body.dark-mode .tb-icon {
+      color: #8b949e;
+    }
+
+    /* cards */
+    body.dark-mode .card {
+      background: #161b22;
+      border-color: #30363d;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+    }
+
+    body.dark-mode .card-header {
+      background: #1c2128;
+      border-color: #30363d;
+      color: #e6edf3;
+    }
+
+    body.dark-mode .card-body {
+      background: #161b22;
+    }
+
+    /* form inputs in dark mode */
+    body.dark-mode input[type=text],
+    body.dark-mode input[type=email],
+    body.dark-mode input[type=number],
+    body.dark-mode input[type=password],
+    body.dark-mode input[type=date],
+    body.dark-mode input[type=url],
+    body.dark-mode input[type=tel],
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background: #0d1117;
+      border-color: #30363d;
+      color: #c9d1d9;
+    }
+
+    body.dark-mode input:focus,
+    body.dark-mode select:focus,
+    body.dark-mode textarea:focus {
+      background: #0d1117;
+      border-color: var(--sact);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--sact) 25%, transparent);
+    }
+
+    body.dark-mode label.form-label {
+      color: #8b949e;
+    }
+
+    body.dark-mode .form-check-label {
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .form-control,
+    body.dark-mode .form-select {
+      background: #0d1117;
+      border-color: #30363d;
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .form-control:focus,
+    body.dark-mode .form-select:focus {
+      background: #0d1117;
+      border-color: var(--sact);
+    }
+
+    body.dark-mode .input-group-text {
+      background: #1c2128;
+      border-color: #30363d;
+      color: #8b949e;
+    }
+
+    /* tables */
+    body.dark-mode .table th {
+      background: #1c2128;
+      color: #8b949e;
+      border-color: #30363d;
+    }
+
+    body.dark-mode .table td {
+      color: #c9d1d9;
+      border-color: #21262d;
+    }
+
+    body.dark-mode .table-hover tbody tr:hover td {
+      background: #1c2128;
+    }
+
+    body.dark-mode .table {
+      --bs-table-bg: transparent;
+    }
+
+    /* nav tabs */
+    body.dark-mode .nav-tabs {
+      border-color: #30363d;
+    }
+
+    body.dark-mode .nav-tabs .nav-link {
+      color: #8b949e;
+      border-color: transparent;
+    }
+
+    body.dark-mode .nav-tabs .nav-link:hover {
+      color: #c9d1d9;
+      border-color: #30363d;
+    }
+
+    body.dark-mode .nav-tabs .nav-link.active {
+      background: #161b22;
+      border-color: #30363d #30363d #161b22;
+      color: #e6edf3;
+    }
+
+    /* dropdowns */
+    body.dark-mode .dropdown-menu {
+      background: #161b22;
+      border-color: #30363d;
+    }
+
+    body.dark-mode .dropdown-item {
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .dropdown-item:hover {
+      background: #1c2128;
+      color: #e6edf3;
+    }
+
+    body.dark-mode .dropdown-divider {
+      border-color: #30363d;
+    }
+
+    body.dark-mode .dropdown-item-text {
+      color: #8b949e;
+    }
+
+    /* buttons */
+    body.dark-mode .btn-outline-secondary {
+      color: #8b949e;
+      border-color: #30363d;
+    }
+
+    body.dark-mode .btn-outline-secondary:hover {
+      background: #1c2128;
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .btn-light {
+      background: #1c2128;
+      border-color: #30363d;
+      color: #c9d1d9;
+    }
+
+    /* alerts */
+    body.dark-mode .alert-info {
+      background: #1c2128;
+      border-color: #1f6feb;
+      color: #79c0ff;
+    }
+
+    body.dark-mode .alert-success {
+      background: #1c2128;
+      border-color: #238636;
+      color: #56d364;
+    }
+
+    body.dark-mode .alert-warning {
+      background: #1c2128;
+      border-color: #9e6a03;
+      color: #e3b341;
+    }
+
+    body.dark-mode .alert-danger {
+      background: #1c2128;
+      border-color: #da3633;
+      color: #ff7b72;
+    }
+
+    /* badges */
+    body.dark-mode .badge.bg-secondary {
+      background: #30363d !important;
+    }
+
+    /* misc */
+    body.dark-mode .text-muted {
+      color: #8b949e !important;
+    }
+
+    body.dark-mode .border-bottom {
+      border-color: #30363d !important;
+    }
+
+    body.dark-mode .border {
+      border-color: #30363d !important;
+    }
+
+    body.dark-mode .bg-white {
+      background: #161b22 !important;
+    }
+
+    body.dark-mode .list-group-item {
+      background: #161b22;
+      border-color: #30363d;
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .tab-content {
+      background: #161b22;
+      border-color: #30363d !important;
+    }
+
+    body.dark-mode hr {
+      border-color: #30363d;
+    }
+
+    body.dark-mode .shadow-sm {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .4) !important;
+    }
+
+    body.dark-mode code {
+      background: #1c2128;
+      color: #79c0ff;
+      padding: .1rem .3rem;
+      border-radius: 4px;
+    }
+
+    @media(max-width:768px) {
+      #sidebar {
+        width: 0 !important;
+      }
+
+      #main-wrap {
+        margin-left: 0 !important;
+      }
+    }
+
+    /* ── RTL support (Arabic) ── */
+    html[dir="rtl"] #sidebar {
+      left: auto;
+      right: 0;
+      border-right: none;
+      border-left: 1px solid #e9ecef;
+    }
+
+    html[dir="rtl"] #main-wrap {
+      margin-left: 0;
+      margin-right: var(--sw);
+      transition: margin-right var(--tr) ease;
+    }
+
+    html[dir="rtl"] body.sb-mini #main-wrap {
+      margin-right: var(--sw-mini);
+    }
+
+    html[dir="rtl"] #topbar {
+      left: 0;
+      right: var(--sw);
+      transition: right var(--tr) ease;
+    }
+
+    html[dir="rtl"] body.sb-mini #topbar {
+      right: var(--sw-mini);
+    }
+
+    html[dir="rtl"] .sb-parent {
+      flex-direction: row-reverse;
+    }
+
+    html[dir="rtl"] .sb-left {
+      flex-direction: row-reverse;
+    }
+
+    html[dir="rtl"] .sb-sub li a {
+      padding: 7px 46px 7px 18px;
+      text-align: right;
+    }
+
+    html[dir="rtl"] .arr {
+      transform: rotate(180deg);
+    }
+
+    html[dir="rtl"] .sb-parent.open .arr {
+      transform: rotate(270deg);
+    }
+
+    html[dir="rtl"] body.dark-mode #sidebar {
+      border-left: 1px solid #30363d;
+      border-right: none;
+    }
+  </style>
+</head>
+
+<body>
+  {%if user.is_authenticated%}
+  <nav id="sidebar">
+    <a class="sb-brand" href="{%url 'dashboard'%}">
+      {%if cfg.company_logo%}<img src="{{ cfg.company_logo.url }}" alt="logo"
+        style="height:26px;width:auto;object-fit:contain;flex-shrink:0;">
+      {%else%}<img src="{%static 'images/logo.jpg'%}" alt="logo"
+        style="height:30px;width:30px;object-fit:contain;border-radius:50%;flex-shrink:0;">{%endif%}
+      <span class="sb-txt">{{ cfg.app_title|default:"InvManager"|truncatechars:18 }}</span>
+    </a>
+    <div class="sb-toggle" onclick="sbToggle()" title="Collapse sidebar">
+      <span class="tog-btn" id="tog-label">
+        <i class="bi bi-chevron-double-left" id="tog-icon"></i>
+      </span>
+    </div>
+    <a class="sb-link {%if u == 'manager_dashboard' or u == 'sales_dashboard' or u == 'dashboard'%}active{%endif%}"
+      href="{%url 'dashboard'%}">
+      <i class="bi bi-speedometer2"></i><span class="sb-lbl">Dashboard</span>
+    </a>
+    {%if user_role == 'Manager'%}
+    <div class="sb-item">
+      <div class="sb-parent {%if 'transaction' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-layers"></i><span class="sb-lbl">Stock Management</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Stock Management</li>
+        <li><a href="{%url 'product_list'%}">Current Stock</a></li>
+        <li><a href="{%url 'transaction_create'%}" class="{%if u == 'transaction_create'%}active{%endif%}">Stock
+            Adjustment</a></li>
+        <li><a href="{%url 'transaction_list'%}" class="{%if u == 'transaction_list'%}active{%endif%}">Movement
+            History</a></li>
+        <li><a href="{%url 'product_list'%}?low_stock=1">Low Stock Alerts</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'product' in u or 'category' in u or 'supplier' in u%}active-parent{%endif%}"
+        onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-box-seam"></i><span class="sb-lbl">Products</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Products</li>
+        <li><a href="{%url 'product_list'%}" class="{%if u == 'product_list'%}active{%endif%}">Product List</a>
+        </li>
+        <li><a href="{%url 'product_create'%}" class="{%if u == 'product_create'%}active{%endif%}">Add Product</a>
+        </li>
+        <li><a href="{%url 'category_list'%}" class="{%if 'category' in u%}active{%endif%}">Categories</a></li>
+        <li><a href="{%url 'supplier_list'%}" class="{%if 'supplier' in u%}active{%endif%}">Suppliers</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'voucher_approval' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-check-circle"></i><span class="sb-lbl">Approvals</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Approvals</li>
+        <li><a href="{%url 'voucher_approval_list'%}" class="{%if u == 'voucher_approval_list'%}active{%endif%}">Voucher
+            Approvals</a></li>
+        <li><a href="{%url 'sale_list'%}?status=PENDING_APPROVAL">Pending Sales</a></li>
+        <li><a href="{%url 'return_list'%}" class="{%if u == 'return_list'%}active{%endif%}">Return Requests</a>
+        </li>
+        <li><a href="{%url 'transaction_list'%}" class="{%if u == 'transaction_list'%}active{%endif%}">Stock
+            Adjustments</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'po_' in u or 'receiving' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-clipboard-check"></i><span class="sb-lbl">Purchase Orders</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Purchase Orders</li>
+        <li><a href="{%url 'po_create'%}" class="{%if u == 'po_create'%}active{%endif%}">Create Order</a></li>
+        <li><a href="{%url 'po_list'%}?status=ORDERED">Pending Orders</a></li>
+        <li><a href="{%url 'po_list'%}?status=RECEIVED">Approved Orders</a></li>
+        <li><a href="{%url 'po_list'%}?status=RECEIVED" class="{%if u == 'po_list'%}active{%endif%}">Receiving
+            History</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'sale' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-cart3"></i><span class="sb-lbl">Sales</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Sales</li>
+        <li><a href="{%url 'sale_approval_list'%}" class="{%if u == 'sale_approval_list'%}active{%endif%}">Pending
+            Approvals</a></li>
+        <li><a href="{%url 'sale_list'%}" class="{%if u == 'sale_list'%}active{%endif%}">All Sales</a></li>
+        <li><a href="{%url 'sale_list'%}?status=COMPLETED">Completed Sales</a></li>
+        <li><a href="{%url 'sale_list'%}?status=PENDING_APPROVAL">Awaiting Approval</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'customer' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-people"></i><span class="sb-lbl">Customers</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Customers</li>
+        <li><a href="{%url 'customer_list'%}" class="{%if u == 'customer_list'%}active{%endif%}">Customer List</a>
+        </li>
+        <li><a href="{%url 'customer_create'%}" class="{%if u == 'customer_create'%}active{%endif%}">Add
+            Customer</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'store' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-shop"></i><span class="sb-lbl">Stores</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Stores</li>
+        <li><a href="{%url 'store_list'%}" class="{%if u == 'store_list'%}active{%endif%}">Store List</a></li>
+        <li><a href="{%url 'store_create'%}" class="{%if u == 'store_create'%}active{%endif%}">Add Store</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'report' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-bar-chart-line"></i><span class="sb-lbl">Reports</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Reports</li>
+        <li><a href="{%url 'report_sales'%}" class="{%if u == 'report_sales'%}active{%endif%}">Sales Report</a>
+        </li>
+        <li><a href="{%url 'report_inventory'%}" class="{%if u == 'report_inventory'%}active{%endif%}">Inventory
+            Report</a></li>
+        <li><a href="{%url 'report_purchases'%}" class="{%if u == 'report_purchases'%}active{%endif%}">Purchase
+            Report</a></li>
+        <li><a href="{%url 'report_stock_movement'%}" class="{%if u == 'report_stock_movement'%}active{%endif%}">Stock
+            Movement</a></li>
+        <li><a href="{%url 'account_report'%}" class="{%if u == 'account_report'%}active{%endif%}">Financial
+            Report</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'message' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-envelope"></i><span class="sb-lbl">Messages</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Messages</li>
+        <li><a href="{%url 'message_inbox'%}" class="{%if u == 'message_inbox'%}active{%endif%}">Inbox</a></li>
+        <li><a href="{%url 'message_compose'%}" class="{%if u == 'message_compose'%}active{%endif%}">Compose</a>
+        </li>
+        <li><a href="{%url 'message_sent'%}" class="{%if u == 'message_sent'%}active{%endif%}">Sent</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div
+        class="sb-parent {%if 'user' in u or 'role' in u or u == 'system_settings' or u == 'backup'%}active-parent{%endif%}"
+        onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-shield-lock"></i><span class="sb-lbl">Administration</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Administration</li>
+        <li><a href="{%url 'user_list'%}" class="{%if u == 'user_list'%}active{%endif%}">User Management</a></li>
+        <li><a href="{%url 'add_user'%}" class="{%if u == 'add_user'%}active{%endif%}">Add User</a></li>
+        <li><a href="{%url 'role_list'%}" class="{%if u == 'role_list'%}active{%endif%}">Role Permissions</a></li>
+        <li><a href="{%url 'user_activity_log'%}" class="{%if u == 'user_activity_log'%}active{%endif%}">Activity
+            Log</a></li>
+        <li><a href="{%url 'system_settings'%}" class="{%if u == 'system_settings'%}active{%endif%}">App
+            Settings</a></li>
+        <li><a href="{%url 'settings_company'%}" class="{%if u == 'settings_company'%}active{%endif%}">Company
+            Info</a></li>
+        <li><a href="{%url 'backup'%}" class="{%if u == 'backup'%}active{%endif%}">Backup &amp; Restore</a></li>
+      </ul>
+    </div>
+    {%else%}
+    <div class="sb-item">
+      <div class="sb-parent {%if 'sale' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-cart3"></i><span class="sb-lbl">Sales</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Sales</li>
+        <li><a href="{%url 'sale_create'%}" class="{%if u == 'sale_create'%}active{%endif%}">New Sale / POS</a>
+        </li>
+        <li><a href="{%url 'sale_list'%}" class="{%if u == 'sale_list'%}active{%endif%}">Sales List</a></li>
+        <li><a href="{%url 'sale_list'%}?status=PENDING">Draft Sales</a></li>
+        <li><a href="{%url 'sale_list'%}?status=COMPLETED">Completed Sales</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'customer' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-people"></i><span class="sb-lbl">Customers</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Customers</li>
+        <li><a href="{%url 'customer_list'%}" class="{%if u == 'customer_list'%}active{%endif%}">Customer List</a>
+        </li>
+        <li><a href="{%url 'customer_create'%}" class="{%if u == 'customer_create'%}active{%endif%}">Add
+            Customer</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'product' in u or 'category' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-box-seam"></i><span class="sb-lbl">Products</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Products</li>
+        <li><a href="{%url 'product_list'%}" class="{%if u == 'product_list'%}active{%endif%}">Product Catalog</a>
+        </li>
+        <li><a href="{%url 'product_list'%}?low_stock=1">Low Stock Items</a></li>
+        <li><a href="{%url 'category_list'%}" class="{%if u == 'category_list'%}active{%endif%}">Categories</a>
+        </li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'return' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-arrow-return-left"></i><span class="sb-lbl">Returns</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Returns</li>
+        <li><a href="{%url 'return_create'%}" class="{%if u == 'return_create'%}active{%endif%}">New Return</a>
+        </li>
+        <li><a href="{%url 'return_list'%}" class="{%if u == 'return_list'%}active{%endif%}">Return List</a></li>
+      </ul>
+    </div>
+    <div class="sb-item">
+      <div class="sb-parent {%if 'message' in u%}active-parent{%endif%}" onclick="tog(this)">
+        <span class="sb-left"><i class="bi bi-envelope"></i><span class="sb-lbl">Messages</span></span>
+        <i class="bi bi-chevron-right arr"></i>
+      </div>
+      <ul class="sb-sub">
+        <li class="sb-fly-title">Messages</li>
+        <li><a href="{%url 'message_inbox'%}" class="{%if u == 'message_inbox'%}active{%endif%}">Inbox</a></li>
+        <li><a href="{%url 'message_compose'%}" class="{%if u == 'message_compose'%}active{%endif%}">Compose</a>
+        </li>
+        <li><a href="{%url 'message_sent'%}" class="{%if u == 'message_sent'%}active{%endif%}">Sent</a></li>
+      </ul>
+    </div>
+    {%endif%}
+    <div style="height:30px"></div>
+  </nav>
+  <!-- MAIN WRAP -->
+  <div id="main-wrap">
+    <div id="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <span class="pg-title">{%block page_title%}{%endblock%}</span>
+      </div>
+
+      <!-- Global Search -->
+      <div id="search-wrap" style="position:relative;flex:1;max-width:380px;margin:0 24px;">
+        <div style="position:relative;">
+          <i class="bi bi-search"
+            style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6b7280;font-size:.9rem;pointer-events:none;"></i>
+          <input id="global-search" type="text" placeholder="Search everything..." autocomplete="off"
+            style="width:100%;padding:7px 36px 7px 34px;border:1px solid #d1d9e0;border-radius:8px;background:#fff;color:#1a2b4a;font-size:.85rem;outline:none;transition:border-color .2s;"
+            onfocus="this.style.borderColor='#3a7bd5'" onblur="this.style.borderColor='#d1d9e0'">
+          <button id="search-clear" onclick="clearSearch()"
+            style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#6b7280;cursor:pointer;font-size:.8rem;padding:2px 4px;">
+            ✕
+          </button>
+        </div>
+        <!-- Dropdown results -->
+        <div id="search-results"
+          style="display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:#1a2b3c;border:1px solid #2a3f55;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:9999;max-height:420px;overflow-y:auto;">
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <a href="{%url 'message_inbox'%}" class="tb-icon position-relative" title="Messages">
+          <i class="bi bi-envelope"></i>
+          <span id="msg-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            style="font-size:.6rem;" {%if not unread_count%}hidden{%endif%}>{{ unread_count }}</span>
+        </a>
+        <!-- Theme toggle -->
+        <button class="tb-icon btn p-0 border-0 bg-transparent" id="themeToggleBtn" onclick="toggleTheme()"
+          title="Toggle light / dark mode">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+        <div class="dropdown">
+          <button class="btn p-0 border-0 bg-transparent" data-bs-toggle="dropdown" style="outline:none;">
+            {%if user_profile.avatar%}
+            <img src="{{ user_profile.avatar.url }}" alt="avatar"
+              style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:3px solid #f39c12;box-shadow:0 0 0 2px #e67e22;">
+            {%else%}
+            <span
+              style="width:38px;height:38px;border-radius:50%;background:#3a7bd5;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1rem;border:3px solid #f39c12;box-shadow:0 0 0 2px #e67e22;">
+              {{ user.get_full_name|default:user.username|slice:":1"|upper }}
+            </span>
+            {%endif%}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width:200px;">
+            <li class="px-3 py-2 d-flex align-items-center gap-2">
+              {%if user_profile.avatar%}
+              <img src="{{ user_profile.avatar.url }}" alt="avatar"
+                style="width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+              {%else%}
+              <span
+                style="width:38px;height:38px;border-radius:50%;background:#3a7bd5;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1rem;flex-shrink:0;">
+                {{ user.get_full_name|default:user.username|slice:":1"|upper }}
+              </span>
+              {%endif%}
+              <div style="min-width:0;">
+                <div class="fw-bold text-truncate" style="font-size:.85rem;">{{ user.get_full_name|default:user.username }}</div>
+                <div class="text-muted text-truncate" style="font-size:.75rem;">{{ user.email }}</div>
+              </div>
+            </li>
+            <li>
+              <hr class="dropdown-divider my-1">
+            </li>
+            <li><a class="dropdown-item" href="{%url 'user_profile'%}"><i class="bi bi-person-circle me-2"></i>My
+                Profile</a></li>
+            {%if user_role == 'Manager'%}<li><a class="dropdown-item" href="{%url 'system_settings'%}"><i
+                  class="bi bi-sliders me-2"></i>Settings</a></li>{%endif%}
+            <li>
+              <hr class="dropdown-divider my-1">
+            </li>
+            <li><a class="dropdown-item text-danger" href="{%url 'logout'%}"><i
+                  class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div id="page-content">
+      {%for message in messages%}
+      <div class="kiro-toast" style="position:fixed;top:70px;right:24px;z-index:9999;min-width:280px;max-width:360px;">
+        <div class="d-flex align-items-center gap-3 px-4 py-3 rounded-3 shadow"
+          style="background:#fff;border-left:4px solid #27ae60;">
+          <i class="bi bi-check-circle-fill" style="color:#27ae60;font-size:1.3rem;flex-shrink:0;"></i>
+          <span style="flex:1;font-size:.9rem;color:#1a2b4a;font-weight:500;">{{ message }}</span>
+          <button onclick="this.closest('.kiro-toast').remove()"
+            style="background:none;border:none;color:#9ca3af;font-size:1.2rem;cursor:pointer;padding:0;line-height:1;">&times;</button>
+        </div>
+      </div>
+      {%endfor%}
+      <style>
+        .kiro-toast {
+          animation: kToastIn .3s ease;
+        }
+
+        @keyframes kToastIn {
+          from {
+            opacity: 0;
+            transform: translateX(40px)
+          }
+
+          to {
+            opacity: 1;
+            transform: translateX(0)
+          }
+        }
+
+        @keyframes kToastOut {
+          from {
+            opacity: 1;
+            transform: translateX(0)
+          }
+
+          to {
+            opacity: 0;
+            transform: translateX(40px)
+          }
+        }
+
+        body.dark-mode .kiro-toast>div {
+          background: #161b22 !important;
+          color: #c9d1d9 !important;
+        }
+
+        body.dark-mode .kiro-toast span {
+          color: #c9d1d9 !important;
+        }
+      </style>
+      <script>
+        (function () {
+          document.querySelectorAll('.kiro-toast').forEach(function (t, i) {
+            setTimeout(function () {
+              t.style.animation = 'kToastOut .3s ease forwards';
+              setTimeout(function () { t.remove(); }, 300);
+            }, 4000 + i * 400);
+          });
+        })();
+      </script>
+      {%block content%}{%endblock%}
+    </div>
+  </div>
+  {%else%}{%block auth_content%}{%endblock%}{%endif%}
+  <script src="{%static 'js/bootstrap.bundle.min.js'%}"
+    onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js';document.head.appendChild(s);"></script>
+  <script>
+    var SB_MINI = localStorage.getItem('sb_mini') === '1';
+    function applyState() {
+      var body = document.body;
+      var icon = document.getElementById('tog-icon');
+      var wrap = document.querySelector('.sb-toggle');
+      if (SB_MINI) {
+        body.classList.add('sb-mini');
+        if (icon) icon.className = 'bi bi-chevron-double-right';
+        if (wrap) wrap.title = 'Expand sidebar';
+      } else {
+        body.classList.remove('sb-mini');
+        if (icon) icon.className = 'bi bi-chevron-double-left';
+        if (wrap) wrap.title = 'Collapse sidebar';
+      }
+    }
+    function sbToggle() {
+      SB_MINI = !SB_MINI;
+      localStorage.setItem('sb_mini', SB_MINI ? '1' : '0');
+      applyState();
+    }
+    document.addEventListener('DOMContentLoaded', applyState);
+
+    // ── Sidebar click toggle ───────────────────────────────────────────
+    function tog(el) {
+      var sub = el.nextElementSibling;
+      var isOpen = sub.classList.contains('show');
+      // close all other open submenus
+      document.querySelectorAll('.sb-sub.show').forEach(function (s) {
+        s.classList.remove('show');
+        s.previousElementSibling.classList.remove('open');
+      });
+      // toggle clicked one
+      if (!isOpen) {
+        sub.classList.add('show');
+        el.classList.add('open');
+      }
+    }
+    // Auto-open the active menu on page load
+    document.addEventListener('DOMContentLoaded', function () {
+      var activeLink = document.querySelector('.sb-sub li a.active');
+      if (activeLink) {
+        var sub = activeLink.closest('.sb-sub');
+        if (sub) {
+          sub.classList.add('show');
+          var parent = sub.previousElementSibling;
+          if (parent) parent.classList.add('open');
+        }
+      }
+    });
+
+    function toggleTheme() {
+      var dark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+      updateThemeIcon(dark);
+    }
+    function updateThemeIcon(dark) {
+      var icon = document.getElementById('themeIcon');
+      if (!icon) return;
+      icon.className = dark ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill';
+    }
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var dark = saved === 'dark';
+      if (dark) document.body.classList.add('dark-mode');
+      updateThemeIcon(dark);
+    })();
+  </script>
+  {%block extra_js%}{%endblock%}
+
+  <script>
+    // ── Global Search ──────────────────────────────────────────────────
+    (function () {
+      var inp = document.getElementById('global-search');
+      var box = document.getElementById('search-results');
+      var clr = document.getElementById('search-clear');
+      if (!inp) return;
+
+      var timer = null;
+      var SEARCH_URL = '{%url "global_search"%}';
+
+      inp.addEventListener('input', function () {
+        var q = inp.value.trim();
+        clr.style.display = q ? 'block' : 'none';
+        clearTimeout(timer);
+        if (!q) { box.style.display = 'none'; return; }
+        timer = setTimeout(function () { doSearch(q); }, 280);
+      });
+
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { clearSearch(); }
+        if (e.key === 'Enter') {
+          var first = box.querySelector('a.sr-item');
+          if (first) window.location.href = first.href;
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!document.getElementById('search-wrap').contains(e.target)) {
+          box.style.display = 'none';
+        }
+      });
+
+      function doSearch(q) {
+        fetch(SEARCH_URL + '?q=' + encodeURIComponent(q), {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) { renderResults(data.results, q); });
+      }
+
+      function renderResults(results, q) {
+        if (!results.length) {
+          box.innerHTML = '<div style="padding:20px;text-align:center;color:#8ba8c4;font-size:.85rem;">'
+            + '<i class="bi bi-search" style="font-size:1.5rem;display:block;margin-bottom:8px;opacity:.4;"></i>'
+            + 'No results for <strong>"' + escHtml(q) + '"</strong></div>';
+          box.style.display = 'block';
+          return;
+        }
+
+        // Group by type
+        var groups = {};
+        results.forEach(function (r) {
+          if (!groups[r.type]) groups[r.type] = [];
+          groups[r.type].push(r);
+        });
+
+        var html = '';
+        Object.keys(groups).forEach(function (type) {
+          html += '<div style="padding:6px 14px 2px;font-size:.68rem;color:#5a7a9a;text-transform:uppercase;letter-spacing:.08em;font-weight:700;">' + escHtml(type) + '</div>';
+          groups[type].forEach(function (r) {
+            var highlighted = highlight(r.title, q);
+            html += '<a href="' + r.url + '" class="sr-item" style="display:flex;align-items:center;gap:10px;padding:9px 14px;text-decoration:none;transition:background .12s;border-radius:6px;margin:1px 6px;"'
+              + ' onmouseover="this.style.background=\'#243447\'" onmouseout="this.style.background=\'transparent\'">'
+              + '<span style="width:32px;height:32px;border-radius:8px;background:#1e3248;display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
+              + '<i class="bi ' + r.icon + '" style="color:#3a7bd5;font-size:.9rem;"></i></span>'
+              + '<span style="flex:1;min-width:0;">'
+              + '<span style="display:block;color:#e0e8f0;font-size:.85rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + highlighted + '</span>'
+              + '<span style="display:block;color:#8ba8c4;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(r.subtitle) + '</span>'
+              + '</span>'
+              + '<span class="badge bg-' + r.badge + '" style="font-size:.65rem;flex-shrink:0;">' + escHtml(r.badge_text) + '</span>'
+              + '</a>';
+          });
+        });
+
+        html += '<div style="padding:8px 14px;border-top:1px solid #2a3f55;margin-top:4px;">'
+          + '<a href="/search/?q=' + encodeURIComponent(q) + '" style="font-size:.78rem;color:#3a7bd5;text-decoration:none;">'
+          + '<i class="bi bi-search me-1"></i>See all results for "' + escHtml(q) + '"</a></div>';
+
+        box.innerHTML = html;
+        box.style.display = 'block';
+      }
+
+      function highlight(text, q) {
+        var escaped = escHtml(text);
+        var re = new RegExp('(' + escRegex(q) + ')', 'gi');
+        return escaped.replace(re, '<mark style="background:#3a7bd5;color:#fff;border-radius:2px;padding:0 2px;">$1</mark>');
+      }
+
+      function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function escRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+      window.clearSearch = function () {
+        inp.value = '';
+        clr.style.display = 'none';
+        box.style.display = 'none';
+        inp.focus();
+      };
+    })();
+  </script>
+
+  {%if user.is_authenticated%}
+  <script>
+    // Auto-update message badge every 30 seconds
+    (function () {
+      var badge = document.getElementById('msg-badge');
+      if (!badge) return;
+
+      function refreshUnread() {
+        fetch('{%url "unread_count_api"%}', { credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var count = data.unread_count || 0;
+            if (count > 0) {
+              badge.textContent = count;
+              badge.removeAttribute('hidden');
+            } else {
+              badge.setAttribute('hidden', '');
+            }
+          })
+          .catch(function () { /* silently ignore network errors */ });
+      }
+
+      // Poll every 5 seconds
+      setInterval(refreshUnread, 5000);
+
+      // Also refresh immediately when the user returns to the tab
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) refreshUnread();
+      });
+    })();
+  </script>
+  {%endif%}
+</body>
+
+</html>

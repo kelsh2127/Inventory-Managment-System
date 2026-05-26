@@ -1,0 +1,715 @@
+{%extends 'inventory/base.html'%}
+{%load static%}
+{%block title%}Login{%endblock%}
+{%block auth_content%}
+<style>
+  .login-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #0d1117;
+  }
+
+  /* ── Hero section gets the background image ── */
+  .lp-hero-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-image: url("{%static 'images/warehouse_bg.jpg'%}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .lp-hero-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    z-index: 0;
+  }
+
+  /* ── Navbar ── */
+  .lp-nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 56px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  .lp-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .lp-nav-brand span {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: .02em;
+  }
+
+  /* Sign In — plain text */
+  .lp-btn-login {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.95);
+    padding: 0;
+    border: none;
+    font-weight: 600;
+    font-size: .88rem;
+    cursor: pointer;
+    transition: color .15s;
+  }
+
+  .lp-btn-login:hover {
+    color: #fb923c;
+  }
+
+  .lp-btn-login.active {
+    color: #fb923c;
+  }
+
+  /* ── Hero body ── */
+  .lp-body {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 60px 72px;
+  }
+
+  .lp-hero {
+    color: #fff;
+    text-align: left;
+    max-width: 580px;
+  }
+
+  .lp-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(251, 146, 60, 0.25);
+    border: 1px solid rgba(251, 146, 60, 0.55);
+    color: #fed7aa;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+
+  .lp-hero h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.12;
+    margin-bottom: 18px;
+    letter-spacing: -.02em;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .lp-hero h1 span {
+    color: #fb923c;
+  }
+
+  .lp-hero p {
+    font-size: 1.05rem;
+    color: rgba(255, 237, 213, 0.92);
+    line-height: 1.75;
+    margin-bottom: 30px;
+    max-width: 480px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .lp-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-start;
+    margin-bottom: 34px;
+  }
+
+  .lp-feature-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(251, 146, 60, 0.4);
+    color: #fff;
+    font-size: .8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  .lp-feature-pill i {
+    color: #fb923c;
+    font-size: .85rem;
+  }
+
+  .lp-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #3a7bd5;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 13px 34px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+    box-shadow: 0 4px 18px rgba(58, 123, 213, 0.45);
+  }
+
+  .lp-cta:hover {
+    background: #2f6bbf;
+    transform: translateY(-1px);
+    color: #fff;
+  }
+
+  /* ── Modal overlay — no dark backdrop, card pops directly ── */
+  .lp-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .lp-modal-overlay.active {
+    display: flex;
+    pointer-events: auto;
+  }
+
+  .login-card {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 2.4rem 2.2rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    animation: popIn .28s cubic-bezier(.34, 1.4, .64, 1);
+    margin: 16px;
+  }
+
+  @keyframes popIn {
+    from {
+      opacity: 0;
+      transform: scale(.92) translateY(16px);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .login-card .close-btn {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: #9ca3af;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: background .15s, color .15s;
+  }
+
+  .login-card .close-btn:hover {
+    background: #f3f4f6;
+    color: #374151;
+  }
+
+  .login-card input[type=text],
+  .login-card input[type=password] {
+    display: block;
+    width: 100%;
+    padding: .45rem .8rem;
+    border: 1px solid #dee2e6;
+    border-radius: .375rem;
+    font-size: .9rem;
+  }
+
+  /* ── Form validation styles ── */
+  .lf-group {
+    margin-bottom: 18px;
+  }
+
+  .lf-label {
+    display: block;
+    font-size: .82rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+
+  .lf-label i {
+    margin-right: 4px;
+    color: #6b7280;
+  }
+
+  .lf-group input {
+    display: block;
+    width: 100%;
+    padding: .5rem .85rem;
+    font-size: .9rem;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  /* Force white inputs inside login card regardless of dark mode */
+  .login-card input[type=text],
+  .login-card input[type=password] {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+  }
+
+  .login-card input[type=text]::placeholder,
+  .login-card input[type=password]::placeholder {
+    color: #9ca3af !important;
+  }
+
+  .lf-group input:focus {
+    border-color: #3a7bd5;
+    box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.15);
+  }
+
+  .lf-group.has-error input {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+  }
+
+  .lf-group.has-success input {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+  }
+
+  .lf-error {
+    display: block;
+    font-size: .78rem;
+    color: #ef4444;
+    margin-top: 5px;
+    min-height: 16px;
+  }
+
+  .lf-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: .84rem;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .lf-alert i {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .lf-alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+  }
+
+  .lf-alert-warn {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+  }
+
+  @keyframes fadeInAlert {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeOutAlert {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  .lf-submit {
+    width: 100%;
+    padding: 11px;
+    background: #3a7bd5;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, opacity .15s;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .lf-submit:hover {
+    background: #2f6bbf;
+  }
+
+  .lf-submit:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+  }
+
+  .lf-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .lp-nav {
+      padding: 14px 20px;
+    }
+
+    .lp-body {
+      padding: 32px 20px;
+    }
+
+    .lp-hero h1 {
+      font-size: 2.4rem;
+    }
+  }
+</style>
+
+<div class="login-page">
+  <div class="lp-hero-wrap">
+
+    <!-- Navbar -->
+    <nav class="lp-nav">
+      <a class="lp-nav-brand" href="#">
+        {% if cfg.company_logo %}
+        <img src="{{ cfg.company_logo.url }}" alt="{{ cfg.company_name }} Logo"
+          style="height:42px;width:42px;object-fit:contain;border-radius:50%;">
+        {% else %}
+        <img src="{%static 'images/logo.jpg'%}" alt="{{ cfg.company_name }} Logo"
+          style="height:42px;width:42px;object-fit:contain;border-radius:50%;">
+        {% endif %}
+        <span>{{ cfg.company_name|upper }}</span>
+      </a>
+      <button class="lp-btn-login" id="signInBtn" onclick="openLoginModal()">Sign In</button>
+    </nav>
+
+    <!-- Hero -->
+    <div class="lp-body">
+      <div class="lp-hero">
+        <h1>Manage Your<br><span>Inventory</span><br>With Ease</h1>
+        <p>
+          A complete inventory &amp; product management solution — track stock levels,
+          manage sales, purchase orders, suppliers, and generate real-time reports,
+          all from one powerful dashboard.
+        </p>
+        <div class="lp-features">
+          <span class="lp-feature-pill"><i class="bi bi-graph-up-arrow"></i> Real-time Reports</span>
+          <span class="lp-feature-pill"><i class="bi bi-cart-check"></i> Sales &amp; POS</span>
+          <span class="lp-feature-pill"><i class="bi bi-box-seam"></i> Stock Tracking</span>
+          <span class="lp-feature-pill"><i class="bi bi-people"></i> Customer Management</span>
+          <span class="lp-feature-pill"><i class="bi bi-shield-lock"></i> Role-based Access</span>
+        </div>
+        <button class="lp-cta" onclick="openLoginModal()">
+          <i class="bi bi-box-arrow-in-right"></i> Get Started
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="lp-modal-overlay" id="loginModal">
+  <div class="login-card">
+    <button class="close-btn" onclick="closeLoginModal()" title="Close">&times;</button>
+    <div class="mb-4">
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
+        {% if cfg.company_logo %}
+        <img src="{{ cfg.company_logo.url }}" alt="{{ cfg.company_name }} Logo"
+          style="width:58px;height:58px;object-fit:contain;border-radius:50%;flex-shrink:0;border:2px solid #e9ecef;">
+        {% else %}
+        <img src="{%static 'images/logo.jpg'%}" alt="{{ cfg.company_name }} Logo"
+          style="width:58px;height:58px;object-fit:contain;border-radius:50%;flex-shrink:0;border:2px solid #e9ecef;">
+        {% endif %}
+        <div>
+          <div style="font-size:1.2rem;font-weight:800;color:#1a2b4a;letter-spacing:.03em;line-height:1.2;">{{ cfg.company_name|upper }}</div>
+          <div style="font-size:.78rem;color:#6b7280;margin-top:3px;">Inventory &amp; Product Management</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AJAX error banner (single, no duplicates) -->
+    <div class="lf-alert lf-alert-error" id="ajaxError" style="display:none;">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <span id="ajaxErrorMsg"></span>
+    </div>
+
+    <!-- Attempts warning -->
+    <div class="lf-alert lf-alert-warn" id="attemptsWarn" style="display:none;">
+      <i class="bi bi-shield-exclamation"></i>
+      <span id="attemptsMsg"></span>
+    </div>
+
+    <form id="loginForm" novalidate>
+      {%csrf_token%}
+
+      <!-- Username -->
+      <div class="lf-group" id="grp_username">
+        <label class="lf-label">
+          <i class="bi bi-person"></i> Username
+        </label>
+        <input type="text" id="id_username" name="username" autocomplete="username" spellcheck="false"
+          placeholder="Enter your username" value="{{ form.username.value|default:'' }}">
+        <span class="lf-error" id="err_username"></span>
+      </div>
+
+      <!-- Password -->
+      <div class="lf-group" id="grp_password">
+        <label class="lf-label">
+          <i class="bi bi-lock"></i> Password
+        </label>
+        <div style="position:relative;">
+          <input type="password" id="id_password" name="password" autocomplete="current-password"
+            placeholder="Enter your password">
+          <button type="button" id="togglePwd" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);
+                         background:none;border:none;color:#9ca3af;cursor:pointer;font-size:.95rem;padding:0;">
+            <i class="bi bi-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+        <span class="lf-error" id="err_password"></span>
+        <div class="text-end mt-1">
+          <a href="{%url 'forgot_password'%}" style="font-size:.78rem;color:#3a7bd5;text-decoration:none;">
+            Forgot password?
+          </a>
+        </div>
+      </div>
+
+      <button type="submit" class="lf-submit" id="loginSubmit">
+        <span id="submitText"><i class="bi bi-box-arrow-in-right me-1"></i> Login</span>
+        <span id="submitSpinner" style="display:none;">
+          <span class="lf-spinner"></span> Verifying...
+        </span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ── Modal open/close ──────────────────────────────────────────
+  function openLoginModal() {
+    document.getElementById('loginModal').classList.add('active');
+    document.getElementById('signInBtn').classList.add('active');
+    setTimeout(function () { document.getElementById('id_username').focus(); }, 50);
+  }
+  function closeLoginModal() {
+    document.getElementById('loginModal').classList.remove('active');
+    document.getElementById('signInBtn').classList.remove('active');
+    clearErrors();
+  }
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('loginModal')) closeLoginModal();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeLoginModal();
+  });
+
+  // ── Password toggle ───────────────────────────────────────────
+  document.getElementById('togglePwd').addEventListener('click', function () {
+    var inp = document.getElementById('id_password');
+    var icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') { inp.type = 'text'; icon.className = 'bi bi-eye-slash'; }
+    else { inp.type = 'password'; icon.className = 'bi bi-eye'; }
+  });
+
+  // ── Helpers ───────────────────────────────────────────────────
+  function setError(field, msg) {
+    var grp = document.getElementById('grp_' + field);
+    var err = document.getElementById('err_' + field);
+    if (grp) { grp.classList.add('has-error'); grp.classList.remove('has-success'); }
+    if (err) err.textContent = msg;
+  }
+  function setSuccess(field) {
+    var grp = document.getElementById('grp_' + field);
+    var err = document.getElementById('err_' + field);
+    if (grp) { grp.classList.add('has-success'); grp.classList.remove('has-error'); }
+    if (err) err.textContent = '';
+  }
+  function clearErrors() {
+    ['username', 'password'].forEach(function (f) {
+      var grp = document.getElementById('grp_' + f);
+      var err = document.getElementById('err_' + f);
+      if (grp) { grp.classList.remove('has-error', 'has-success'); }
+      if (err) err.textContent = '';
+    });
+    hideEl('ajaxError'); hideEl('attemptsWarn');
+  }
+  function hideEl(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }
+  function showEl(id, autoDismissMs) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = 'flex';
+    el.style.animation = 'fadeInAlert .25s ease';
+    if (autoDismissMs) {
+      clearTimeout(el._timer);
+      el._timer = setTimeout(function () {
+        el.style.animation = 'fadeOutAlert .3s ease forwards';
+        setTimeout(function () { el.style.display = 'none'; }, 280);
+      }, autoDismissMs);
+    }
+  }
+  function setSubmitting(on) {
+    var btn = document.getElementById('loginSubmit');
+    btn.disabled = on;
+    document.getElementById('submitText').style.display = on ? 'none' : 'flex';
+    document.getElementById('submitSpinner').style.display = on ? 'flex' : 'none';
+  }
+
+  // ── Client-side validation ────────────────────────────────────
+  function validateClient() {
+    var username = document.getElementById('id_username').value.trim();
+    var password = document.getElementById('id_password').value;
+    var valid = true;
+    if (!username) { setError('username', 'Username is required.'); valid = false; }
+    else if (username.length < 3) { setError('username', 'Username must be at least 3 characters.'); valid = false; }
+    else { setSuccess('username'); }
+    if (!password) { setError('password', 'Password is required.'); valid = false; }
+    else if (password.length < 4) { setError('password', 'Password is too short.'); valid = false; }
+    else { setSuccess('password'); }
+    return valid;
+  }
+
+  // ── AJAX form submission ──────────────────────────────────────
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearErrors();
+    if (!validateClient()) return;
+    setSubmitting(true);
+    var formData = new FormData(this);
+    fetch('{%url "login"%}', {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: formData
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
+      .then(function (res) {
+        setSubmitting(false);
+        if (res.data.success) {
+          showSuccessToast('Login successful! Redirecting...');
+          setTimeout(function () { window.location.href = res.data.redirect; }, 1200);
+        } else {
+          var errors = res.data.errors || {};
+          if (errors.username) setError('username', errors.username[0]);
+          if (errors.password) setError('password', errors.password[0]);
+          var general = errors.__all__ || errors.non_field_errors;
+          if (general) {
+            document.getElementById('ajaxErrorMsg').textContent = general[0];
+            showEl('ajaxError', 5000);
+          } else if (!errors.username && !errors.password) {
+            document.getElementById('ajaxErrorMsg').textContent = 'Invalid username or password. Please try again.';
+            showEl('ajaxError', 5000);
+          }
+          if (errors._attempts) {
+            document.getElementById('attemptsMsg').textContent = errors._attempts;
+            showEl('attemptsWarn', 6000);
+          }
+        }
+      })
+      .catch(function () {
+        setSubmitting(false);
+        document.getElementById('ajaxErrorMsg').textContent = 'Connection error. Please check your network and try again.';
+        showEl('ajaxError', 5000);
+      });
+  });
+
+  // ── Inline validation on blur ─────────────────────────────────
+  document.getElementById('id_username').addEventListener('blur', function () {
+    var v = this.value.trim();
+    if (!v) setError('username', 'Username is required.');
+    else if (v.length < 3) setError('username', 'Username must be at least 3 characters.');
+    else setSuccess('username');
+  });
+  document.getElementById('id_password').addEventListener('blur', function () {
+    var v = this.value;
+    if (!v) setError('password', 'Password is required.');
+    else if (v.length < 4) setError('password', 'Password is too short.');
+    else setSuccess('password');
+  });
+  document.getElementById('id_username').addEventListener('input', function () {
+    var grp = document.getElementById('grp_username');
+    if (grp.classList.contains('has-error')) { grp.classList.remove('has-error'); document.getElementById('err_username').textContent = ''; }
+  });
+  document.getElementById('id_password').addEventListener('input', function () {
+    var grp = document.getElementById('grp_password');
+    if (grp.classList.contains('has-error')) { grp.classList.remove('has-error'); document.getElementById('err_password').textContent = ''; }
+  });
+
+  // ── Success toast ─────────────────────────────────────────────
+  function showSuccessToast(msg) {
+    var t = document.createElement('div');
+    t.style.cssText = 'position:fixed;top:24px;right:24px;z-index:9999;min-width:280px;max-width:360px;animation:kToastIn .3s ease;';
+    t.innerHTML = '<div style="display:flex;align-items:center;gap:12px;background:#fff;border-left:4px solid #22c55e;'
+      + 'border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,.18);">'
+      + '<i class="bi bi-check-circle-fill" style="color:#22c55e;font-size:1.3rem;flex-shrink:0;"></i>'
+      + '<span style="font-size:.9rem;color:#1a2b4a;font-weight:600;">' + msg + '</span>'
+      + '</div>';
+    document.body.appendChild(t);
+  }
+
+  {%if form.errors or rate_limited %}
+  document.addEventListener('DOMContentLoaded', openLoginModal);
+  {% endif %}
+</script>
+{%endblock%}

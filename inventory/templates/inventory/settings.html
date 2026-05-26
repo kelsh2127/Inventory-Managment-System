@@ -1,0 +1,327 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Application Settings{%endblock%}
+{%block page_title%}Settings — Application Setting{%endblock%}
+{%block content%}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div style="background:#e8f5e9;border-radius:10px;padding:10px 14px;">
+    <i class="bi bi-sliders text-success fs-4"></i>
+  </div>
+  <div>
+    <h5 class="mb-0 fw-bold">Application Setting</h5>
+    <small class="text-muted">General Settings</small>
+  </div>
+</div>
+
+<ul class="nav nav-tabs mb-0" id="settingsTabs" role="tablist">
+  <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-app" role="tab"><i
+        class="bi bi-gear me-1"></i>Application</a></li>
+  <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-company" role="tab"><i
+        class="bi bi-building me-1"></i>Company Info</a></li>
+  <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-finance" role="tab"><i
+        class="bi bi-currency-dollar me-1"></i>Currency &amp; Tax</a></li>
+  <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-email" role="tab"><i
+        class="bi bi-envelope me-1"></i>Email / SMTP</a></li>
+  <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-theme" role="tab"><i
+        class="bi bi-palette me-1"></i>Theme</a></li>
+  <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-users" role="tab"><i
+        class="bi bi-people me-1"></i>Users</a></li>
+</ul>
+
+<form method="post" enctype="multipart/form-data">{%csrf_token%}
+  <div class="tab-content border border-top-0 rounded-bottom bg-white p-4 shadow-sm">
+
+    <!-- APPLICATION -->
+    <div class="tab-pane fade show active" id="tab-app" role="tabpanel">
+      <h6 class="fw-bold mb-4 border-bottom pb-2">Application Setting</h6>
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Application Title <span class="text-danger">*</span></label>
+          <input type="text" name="app_title" value="{{ form.app_title.value|default:'' }}" class="form-control"
+            placeholder="e.g. My Inventory Manager">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Address</label>
+          <input type="text" name="company_address" value="{{ form.company_address.value|default:'' }}"
+            class="form-control" placeholder="e.g. 98 Green Road">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Email Address</label>
+          <input type="email" name="company_email" value="{{ form.company_email.value|default:'' }}"
+            class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Phone</label>
+          <input type="text" name="company_phone" value="{{ form.company_phone.value|default:'' }}"
+            class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Favicon</label>
+          {%if cfg.favicon%}<div class="mb-2"><img src="{{ cfg.favicon.url }}"
+              style="height:36px;width:36px;object-fit:contain;border:1px solid #ddd;border-radius:6px;padding:3px;">
+          </div>{%endif%}
+          <input type="file" name="favicon" class="form-control" accept="image/*">
+          <small class="text-muted">32x32 px .ico or .png</small>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Logo</label>
+          {%if cfg.company_logo%}<div class="mb-2"><img src="{{ cfg.company_logo.url }}"
+              style="height:40px;max-width:140px;object-fit:contain;border:1px solid #ddd;border-radius:6px;padding:3px;">
+          </div>{%endif%}
+          <input type="file" name="company_logo" class="form-control" accept="image/*">
+          <small class="text-muted">200x60 px transparent .png</small>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Language</label>
+          <select name="language" class="form-select" id="langSelect" data-val="{{ lang }}">
+            <option value="en" {% if lang=='en' %}selected{% endif %}>🇺🇸 English</option>
+            <option value="ar" {% if lang=='ar' %}selected{% endif %}>🇸🇦 Arabic (عربي)</option>
+            <option value="am" {% if lang=='am' %}selected{% endif %}>�� Amharic (አማርኛ)</option>
+          </select>
+          <small class="text-muted">Changes the interface language</small>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Timezone</label>
+          <select name="timezone" class="form-select" id="tzSelect" data-val="{{ tz }}">
+            {%for tz_val, tz_label in timezone_choices%}
+            <option value="{{ tz_val }}">{{ tz_label }}</option>
+            {%endfor%}
+          </select>
+          <small class="text-muted">Current: {{ cfg.timezone }}</small>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Date Format</label>
+          <select name="date_format" class="form-select" id="dfmtSelect" data-val="{{ dfmt }}">
+            <option value="%Y-%m-%d">YYYY-MM-DD</option>
+            <option value="%d/%m/%Y">DD/MM/YYYY</option>
+            <option value="%m/%d/%Y">MM/DD/YYYY</option>
+            <option value="%d-%m-%Y">DD-MM-YYYY</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Low Stock Threshold</label>
+          <input type="number" name="low_stock_default_threshold"
+            value="{{ form.low_stock_default_threshold.value|default:10 }}" class="form-control" min="0">
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPANY INFO -->
+    <div class="tab-pane fade" id="tab-company" role="tabpanel">
+      <h6 class="fw-bold mb-4 border-bottom pb-2">Company Information</h6>
+      <div class="row g-3" style="max-width:600px">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Company Name</label>
+          <input type="text" name="company_name" value="{{ form.company_name.value|default:'' }}" class="form-control">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Address</label>
+          <textarea name="company_address" class="form-control"
+            rows="2">{{ form.company_address.value|default:'' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Email</label>
+          <input type="email" name="company_email" value="{{ form.company_email.value|default:'' }}"
+            class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Phone</label>
+          <input type="text" name="company_phone" value="{{ form.company_phone.value|default:'' }}"
+            class="form-control">
+        </div>
+      </div>
+    </div>
+
+    <!-- CURRENCY & TAX -->
+    <div class="tab-pane fade" id="tab-finance" role="tabpanel">
+      <h6 class="fw-bold mb-4 border-bottom pb-2">Currency &amp; Tax Settings</h6>
+      <div class="row g-3" style="max-width:500px">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Currency Symbol</label>
+          <input type="text" name="currency_symbol" value="{{ form.currency_symbol.value|default:'$' }}"
+            class="form-control" maxlength="5">
+          <small class="text-muted">e.g. $, £, €, Birr</small>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Currency Code</label>
+          <input type="text" name="currency_code" value="{{ form.currency_code.value|default:'USD' }}"
+            class="form-control" maxlength="5" placeholder="USD">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Tax Rate (%)</label>
+          <div class="input-group">
+            <input type="number" name="tax_rate" value="{{ form.tax_rate.value|default:0 }}" class="form-control"
+              step="0.01" min="0" max="100">
+            <span class="input-group-text">%</span>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="alert alert-info py-2 small">
+            <strong>Preview:</strong> {{ cfg.currency_symbol }}1,250.00 {{ cfg.currency_code }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMAIL / SMTP -->
+    <div class="tab-pane fade" id="tab-email" role="tabpanel">
+      <h6 class="fw-bold mb-4 border-bottom pb-2">Email &amp; SMTP Configuration</h6>
+      <div class="row g-3" style="max-width:600px">
+        <div class="col-md-8">
+          <label class="form-label fw-semibold">SMTP Host</label>
+          <input type="text" name="smtp_host" value="{{ form.smtp_host.value|default:'' }}" class="form-control"
+            placeholder="smtp.gmail.com">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">SMTP Port</label>
+          <input type="number" name="smtp_port" value="{{ form.smtp_port.value|default:587 }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">SMTP Username</label>
+          <input type="text" name="smtp_user" value="{{ form.smtp_user.value|default:'' }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">SMTP Password</label>
+          <input type="password" name="smtp_password" value="{{ form.smtp_password.value|default:'' }}"
+            class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">From Email</label>
+          <input type="email" name="email_from" value="{{ form.email_from.value|default:'' }}" class="form-control"
+            placeholder="noreply@company.com">
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" name="smtp_use_tls" id="tls"
+              data-checked="{{ cfg.smtp_use_tls|yesno:'true,false' }}">
+            <label class="form-check-label" for="tls">Use TLS Encryption</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="email_notifications" id="notif"
+              data-checked="{{ cfg.email_notifications|yesno:'true,false' }}">
+            <label class="form-check-label" for="notif">Enable Email Notifications</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="alert alert-warning py-2 small">
+            <i class="bi bi-info-circle me-1"></i>For Gmail use <code>smtp.gmail.com</code>, port <code>587</code>, and
+            an App Password.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THEME -->
+    <div class="tab-pane fade" id="tab-theme" role="tabpanel">
+      <h6 class="fw-bold mb-4 border-bottom pb-2">Theme Settings</h6>
+      <div class="row g-3" style="max-width:450px">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Primary / Accent Color</label>
+          <div class="d-flex align-items-center gap-3">
+            <input type="color" name="theme_color" value="{{ form.theme_color.value|default:'#3a7bd5' }}"
+              class="form-control form-control-color" style="width:60px;height:44px;" id="colorPicker">
+            <div>
+              <div id="colorPreview" class="rounded px-3 py-2 text-white fw-bold"
+                data-color="{{ form.theme_color.value|default:'#3a7bd5' }}">Active Color Preview</div>
+              <small class="text-muted">Used for active sidebar items and buttons</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Sidebar Style</label>
+          <div class="d-flex gap-3 mt-1">
+            <label class="d-flex align-items-center gap-2 cursor-pointer">
+              <input type="radio" name="sidebar_dark" value="1" {%if form.sidebar_dark.value%}checked{%endif%}>
+              <span class="badge px-3 py-2" style="background:#0d1b2a;font-size:.85rem;">Dark Navy</span>
+            </label>
+            <label class="d-flex align-items-center gap-2 cursor-pointer">
+              <input type="radio" name="sidebar_dark" value="0" {%if not form.sidebar_dark.value%}checked{%endif%}>
+              <span class="badge px-3 py-2" style="background:#2c3e50;font-size:.85rem;">Dark Blue</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="tab-pane fade" id="tab-users" role="tabpanel">
+      <h6 class="fw-bold mb-4 border-bottom pb-2">User Management</h6>
+      <div class="d-flex gap-2 mb-3">
+        <a href="{%url 'user_list'%}" class="btn btn-sm btn-outline-primary"><i class="bi bi-people me-1"></i>Manage
+          Users</a>
+        <a href="{%url 'add_user'%}" class="btn btn-sm btn-primary"><i class="bi bi-person-plus me-1"></i>Add User</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Staff</th>
+              <th>Active</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%for u in users%}
+            <tr>
+              <td>{{ u.username }}</td>
+              <td>{{ u.get_full_name }}</td>
+              <td>{{ u.email }}</td>
+              <td>{%if u.is_staff%}<span class="badge bg-success">Yes</span>{%else%}<span
+                  class="badge bg-secondary">No</span>{%endif%}</td>
+              <td>{%if u.is_active%}<span class="badge bg-success">Yes</span>{%else%}<span
+                  class="badge bg-danger">No</span>{%endif%}</td>
+              <td>
+                {%if u != request.user%}
+                <form method="post" action="{%url 'toggle_staff' u.pk%}" class="d-inline">{%csrf_token%}
+                  <button class="btn btn-sm {%if u.is_staff%}btn-outline-warning{%else%}btn-outline-success{%endif%}">
+                    {%if u.is_staff%}Revoke Staff{%else%}Grant Staff{%endif%}
+                  </button>
+                </form>
+                {%endif%}
+                <a href="{%url 'user_edit' u.pk%}" class="btn btn-sm btn-outline-primary"><i
+                    class="bi bi-pencil"></i></a>
+              </td>
+            </tr>
+            {%endfor%}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="mt-3 d-flex gap-2">
+    <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-lg me-1"></i>Save Settings</button>
+    <a href="{%url 'dashboard'%}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+
+{%endblock%}
+{%block extra_js%}
+<script>
+  var cp = document.getElementById('colorPicker');
+  var prev = document.getElementById('colorPreview');
+  // Apply initial color from data attribute (avoids CSS linter false positives)
+  if (prev) { prev.style.background = prev.getAttribute('data-color') || '#3a7bd5'; }
+  if (cp && prev) cp.addEventListener('input', function () { prev.style.background = cp.value; });
+
+  // Set selected options from data-val (avoids Django template == parsing issues)
+  ['langSelect', 'tzSelect', 'dfmtSelect'].forEach(function (id) {
+    var sel = document.getElementById(id);
+    if (!sel) return;
+    var val = sel.getAttribute('data-val');
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === val) { sel.selectedIndex = i; break; }
+    }
+  });
+
+  // Set checkboxes from data-checked attribute
+  ['tls', 'notif'].forEach(function (id) {
+    var cb = document.getElementById(id);
+    if (cb) cb.checked = cb.getAttribute('data-checked') === 'true';
+  });
+</script>
+{%endblock%}

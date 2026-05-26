@@ -1,0 +1,115 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Sales Approvals{%endblock%}
+{%block page_title%}Sales Approvals{%endblock%}
+{%block content%}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <div style="background:#fff3cd;border-radius:10px;padding:10px 14px;">
+        <i class="bi bi-check-circle text-warning fs-4"></i>
+    </div>
+    <div>
+        <h5 class="mb-0 fw-bold">Sales Pending Approval</h5>
+        <small class="text-muted">Sales above {{ cfg.currency_symbol }}{{ threshold|floatformat:0 }} require manager
+            approval</small>
+    </div>
+    <span class="badge bg-warning text-dark ms-2 fs-6">{{ pending_sales.count }} pending</span>
+</div>
+
+{%if pending_sales%}
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Sale #</th>
+                    <th>Created By</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {%for sale in pending_sales%}
+                <tr>
+                    <td>
+                        <a href="{%url 'sale_detail' sale.pk%}" class="fw-bold text-decoration-none">{{ sale }}</a>
+                    </td>
+                    <td>{{ sale.created_by|default:"—" }}</td>
+                    <td>{{ sale.customer|default:"Walk-in" }}</td>
+                    <td>{{ sale.sale_date }}</td>
+                    <td>{{ sale.items.count }} item{{ sale.items.count|pluralize }}</td>
+                    <td class="text-end fw-bold text-danger fs-6">
+                        {{ cfg.currency_symbol }}{{ sale.total|floatformat:2 }}
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-2 justify-content-center">
+                            <!-- Approve -->
+                            <form method="post" action="{%url 'sale_approve' sale.pk%}"
+                                onsubmit="return confirm('Approve {{ sale }} for {{ cfg.currency_symbol }}{{ sale.total|floatformat:2 }}?')">
+                                {%csrf_token%}
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-check-lg me-1"></i>Approve
+                                </button>
+                            </form>
+                            <!-- Reject -->
+                            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                                data-bs-target="#rejectModal{{ sale.pk }}">
+                                <i class="bi bi-x-lg me-1"></i>Reject
+                            </button>
+                            <!-- View -->
+                            <a href="{%url 'sale_detail' sale.pk%}" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Reject Modal -->
+                <div class="modal fade" id="rejectModal{{ sale.pk }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Reject {{ sale }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="post" action="{%url 'sale_reject' sale.pk%}">
+                                {%csrf_token%}
+                                <div class="modal-body">
+                                    <p class="text-muted">Sale total: <strong class="text-danger">{{ cfg.currency_symbol }}{{ sale.total|floatformat:2 }}</strong></p>
+                                    <label class="form-label fw-semibold">Reason for rejection</label>
+                                    <textarea name="reason" class="form-control" rows="3"
+                                        placeholder="Explain why this sale is being rejected..."></textarea>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-x-lg me-1"></i>Confirm Reject
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {%endfor%}
+            </tbody>
+        </table>
+    </div>
+</div>
+{%else%}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-check-circle-fill text-success" style="font-size:3rem;"></i>
+        <h5 class="mt-3 fw-bold">No Pending Approvals</h5>
+        <p class="text-muted">All sales are within the {{ cfg.currency_symbol }}{{ threshold|floatformat:0 }} threshold
+            or have been reviewed.</p>
+        <a href="{%url 'sale_list'%}" class="btn btn-outline-primary mt-2">
+            <i class="bi bi-cart3 me-1"></i>View All Sales
+        </a>
+    </div>
+</div>
+{%endif%}
+
+{%endblock%}

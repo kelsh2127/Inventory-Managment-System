@@ -1,0 +1,79 @@
+{%extends 'inventory/base.html'%}
+{%block title%}Email / SMTP Settings{%endblock%}
+{%block page_title%}Application Setting — Email / SMTP{%endblock%}
+{%block content%}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div style="background:#e8f5e9;border-radius:10px;padding:10px 14px;">
+    <i class="bi bi-envelope text-success fs-4"></i>
+  </div>
+  <div>
+    <h5 class="mb-0 fw-bold">Email / SMTP Settings</h5>
+    <small class="text-muted">Configure outgoing email server for notifications</small>
+  </div>
+</div>
+
+{%include 'inventory/settings_tabs/_nav.html' with active='email'%}
+
+<form method="post">{%csrf_token%}
+<div class="card border-top-0 rounded-top-0 shadow-sm">
+  <div class="card-body">
+    <div class="row g-3" style="max-width:650px">
+
+      <div class="col-md-8">
+        <label class="form-label fw-semibold">SMTP Host</label>
+        <input type="text" name="smtp_host" value="{{ cfg.smtp_host }}"
+               class="form-control" placeholder="smtp.gmail.com">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">SMTP Port</label>
+        <input type="number" name="smtp_port" value="{{ cfg.smtp_port }}"
+               class="form-control" placeholder="587">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">SMTP Username</label>
+        <input type="text" name="smtp_user" value="{{ cfg.smtp_user }}"
+               class="form-control" placeholder="your@email.com">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">SMTP Password</label>
+        <input type="password" name="smtp_password" value="{{ cfg.smtp_password }}"
+               class="form-control" placeholder="••••••••">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">From Email Address</label>
+        <input type="email" name="email_from" value="{{ cfg.email_from }}"
+               class="form-control" placeholder="noreply@company.com">
+      </div>
+
+      <div class="col-12">
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" name="smtp_use_tls" id="tls"
+                 {%if cfg.smtp_use_tls%}checked{%endif%}>
+          <label class="form-check-label fw-semibold" for="tls">Use TLS Encryption</label>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" name="email_notifications" id="notif"
+                 {%if cfg.email_notifications%}checked{%endif%}>
+          <label class="form-check-label fw-semibold" for="notif">Enable Email Notifications</label>
+          <small class="d-block text-muted">Send email alerts for low stock, overdue leases, etc.</small>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="alert alert-warning py-2">
+          <i class="bi bi-info-circle me-1"></i>
+          For Gmail, use <code>smtp.gmail.com</code>, port <code>587</code>, and an App Password (not your regular password).
+        </div>
+      </div>
+
+    </div>
+    <div class="mt-4">
+      <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-lg me-1"></i>Save</button>
+      <a href="{%url 'dashboard'%}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </div>
+  </div>
+</div>
+</form>
+{%endblock%}

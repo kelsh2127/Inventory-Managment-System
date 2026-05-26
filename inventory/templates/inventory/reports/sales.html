@@ -1,0 +1,107 @@
+{%extends 'inventory/base.html'%}
+{%block title%}{%if my_sales_only%}My Sales Report{%else%}Sales Report{%endif%}{%endblock%}
+{%block page_title%}{%if my_sales_only%}My Sales Report{%else%}Sales Report{%endif%}{%endblock%}
+{%block content%}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    {%if my_sales_only%}
+    <span class="badge bg-primary me-2"><i class="bi bi-person-check me-1"></i>My Sales Only</span>
+    {%endif%}
+    <span class="text-muted">{{ sales|length }} sale(s)</span>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    {%if user_role == 'Manager'%}
+    <a href="{%url 'report_sales'%}"
+      class="btn btn-sm {%if not my_sales_only%}btn-dark{%else%}btn-outline-secondary{%endif%}">All Sales</a>
+    <a href="{%url 'report_sales'%}?my_sales=1"
+      class="btn btn-sm {%if my_sales_only%}btn-primary{%else%}btn-outline-primary{%endif%}">My Sales</a>
+    {%endif%}
+    <a href="{%url 'export_report_sales' 'excel'%}{%if my_sales_only%}?my_sales=1{%endif%}"
+      class="btn btn-sm btn-outline-success" title="Export Excel">
+      <i class="bi bi-file-earmark-excel me-1"></i>Excel
+    </a>
+    <a href="{%url 'export_report_sales' 'pdf'%}{%if my_sales_only%}?my_sales=1{%endif%}"
+      class="btn btn-sm btn-outline-danger" title="Export PDF">
+      <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+    </a>
+  </div>
+</div>
+
+<!-- Summary card -->
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body py-3">
+        <div class="text-muted small mb-1"><i class="bi bi-cart3 me-1"></i>Total Sales</div>
+        <div class="fw-bold fs-4">{{ sales|length }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body py-3">
+        <div class="text-muted small mb-1"><i class="bi bi-check-circle me-1"></i>Completed</div>
+        <div class="fw-bold fs-4 text-success">
+          {%with completed=0%}
+          {%for s in sales%}{%if s.status == 'COMPLETED'%}{%with completed=completed|add:1%}{%endwith%}{%endif%}{%endfor%}
+          {{ sales|length }}
+          {%endwith%}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body py-3">
+        <div class="text-muted small mb-1"><i class="bi bi-currency-dollar me-1"></i>Total Revenue</div>
+        <div class="fw-bold fs-4 text-primary">{{ cfg.currency_symbol }}{{ total }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Sale #</th>
+          <th>Customer</th>
+          {%if not my_sales_only%}<th>Created By</th>{%endif%}
+          <th>Store</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%for s in sales%}
+        <tr>
+          <td><a href="{%url 'sale_detail' s.pk%}" class="fw-semibold text-decoration-none">{{ s }}</a></td>
+          <td>{{ s.customer|default:"Walk-in" }}</td>
+          {%if not my_sales_only%}<td class="text-muted small">{{ s.created_by|default:"—" }}</td>{%endif%}
+          <td>{{ s.store|default:"—" }}</td>
+          <td>{{ s.sale_date }}</td>
+          <td>
+            {%if s.status == 'COMPLETED'%}<span class="badge bg-success">{{ s.get_status_display }}</span>
+            {%elif s.status == 'CANCELLED'%}<span class="badge bg-danger">{{ s.get_status_display }}</span>
+            {%elif s.status == 'PENDING_APPROVAL'%}<span class="badge bg-warning text-dark">{{ s.get_status_display }}</span>
+            {%else%}<span class="badge bg-secondary">{{ s.get_status_display }}</span>{%endif%}
+          </td>
+          <td class="fw-semibold">{{ cfg.currency_symbol }}{{ s.total }}</td>
+        </tr>
+        {%empty%}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">
+            <i class="bi bi-bar-chart-line fs-2 d-block mb-2 opacity-25"></i>No sales data found.
+          </td>
+        </tr>
+        {%endfor%}
+      </tbody>
+    </table>
+  </div>
+</div>
+{%endblock%}

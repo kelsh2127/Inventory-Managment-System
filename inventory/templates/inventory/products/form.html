@@ -1,0 +1,85 @@
+{%extends 'inventory/base.html'%}
+{%load crispy_forms_tags%}
+{%block title%}{{ title }}{%endblock%}
+{%block page_title%}{{ title }}{%endblock%}
+{%block content%}
+<form method="post" enctype="multipart/form-data">{%csrf_token%}
+<div class="row g-4">
+
+  <!-- Left column -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-bold">Basic Information</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Name <span class="text-danger">*</span></label>
+          {{ form.name }}{%if form.name.errors%}<div class="text-danger small mt-1">{{ form.name.errors|join:", " }}</div>{%endif%}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">SKU <span class="text-danger">*</span></label>
+          {{ form.sku }}{%if form.sku.errors%}<div class="text-danger small mt-1">{{ form.sku.errors|join:", " }}</div>{%endif%}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Supplier</label>
+          {{ form.supplier }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description</label>
+          {{ form.description }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-bold">Pricing & Stock</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label fw-semibold">Price <span class="text-danger">*</span></label>
+            {{ form.price }}{%if form.price.errors%}<div class="text-danger small mt-1">{{ form.price.errors|join:", " }}</div>{%endif%}
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Cost Price <span class="text-danger">*</span></label>
+            {{ form.cost_price }}
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Stock Quantity</label>
+            {{ form.stock_quantity }}
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Low Stock Threshold</label>
+            {{ form.low_stock_threshold }}
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Reorder Level</label>
+            {{ form.reorder_level }}
+            <small class="text-muted">Trigger reorder at this qty</small>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Product Image</label>
+            {%if product.image%}
+              <div class="mb-2">
+                <img src="{{ product.image.url }}" alt="current" style="height:60px;object-fit:contain;border:1px solid #ddd;border-radius:6px;padding:4px;">
+              </div>
+            {%endif%}
+            {{ form.image }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="mt-4 d-flex gap-2">
+  <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-lg me-1"></i>Save Product</button>
+  <a href="{%url 'product_list'%}" class="btn btn-outline-secondary">Cancel</a>
+</div>
+</form>
+{%endblock%}
