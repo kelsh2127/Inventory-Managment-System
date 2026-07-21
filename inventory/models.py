@@ -479,37 +479,55 @@ class SystemSettings(models.Model):
 
 
 # ─── User Profile ─────────────────────────────────────────────────────────────
-
 class UserProfile(models.Model):
     """
     Extends Django's built-in User with extra fields.
     Created automatically via the post_save signal below.
     """
-    user   = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    LANGUAGE_CHOICES = [
+        ('en', 'English'),
+        ('am', 'Amharic'),
+        ('ar', 'Arabic'),
+    ]
+
+    THEME_CHOICES = [
+        ('light', 'Light'),
+        ('dark', 'Dark'),
+    ]
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='profile'
+    )
+
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
-    phone  = models.CharField(max_length=20, blank=True)
-    bio    = models.TextField(blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    bio = models.TextField(blank=True)
+
+    language = models.CharField(
+        max_length=10,
+        choices=LANGUAGE_CHOICES,
+        default='en'
+    )
+
+    ui_theme = models.CharField(
+        max_length=10,
+        choices=THEME_CHOICES,
+        default='light'
+    )
 
     def __str__(self):
         return f"{self.user.username} profile"
 
     @property
     def avatar_url(self):
-        """Return the avatar URL, or None if no avatar is set."""
         if self.avatar:
             return self.avatar.url
         return None
 
 
-# Signal: automatically create a UserProfile whenever a new User is saved
-from django.db.models.signals import post_save
-from django.dispatch import receiver
 
-@receiver(post_save, sender=User)
-def create_user_profile(sender, instance, created, **kwargs):
-    """Create a blank UserProfile for every new User account."""
-    if created:
-        UserProfile.objects.get_or_create(user=instance)
 
 
 # ─── User Activity Log ────────────────────────────────────────────────────────
